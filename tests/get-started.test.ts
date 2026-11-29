@@ -137,34 +137,76 @@ test("legacy auth pages redirect into get-started and keep the query", () => {
     source("app/(auth)/get-started/page.tsx"),
     /getStartedVerifyHref\(email, query\)/,
   );
-  assert.match(
-    source("app/(auth)/get-started/verify/page.tsx"),
-    /getStartedHref\(query\)/,
-  );
+  const verifyPage = source("app/(auth)/get-started/verify/page.tsx");
+  assert.match(verifyPage, /getStartedHref\(query\)/);
+  assert.match(verifyPage, /getStartedRoleHref\(query\)/);
   assert.match(
     source("app/(auth)/get-started/role/page.tsx"),
     /getStartedFormHref\(role, query\)/,
   );
 });
 
-test("passwordless onboarding is magic-link only", () => {
+test("passwordless onboarding supports six-digit codes and sign-in links", () => {
   const entry = source("app/(auth)/get-started/page.tsx");
   assert.match(entry, /signInWithOtp\(\{/);
   assert.match(
     entry,
     /emailRedirectTo: getStartedAuthCallbackUrl\(\s*window\.location\.origin,\s*email,\s*query,\s*\)/,
   );
-  assert.match(entry, /secure sign-in link\./);
-  assert.doesNotMatch(entry, /sign-in link or code/);
+  assert.match(entry, /secure sign-in link or code\./);
 
   const verify = source("app/(auth)/get-started/verify/page.tsx");
   assert.match(verify, /params\.get\("email"\)/);
   assert.match(verify, /params\.get\("error"\)/);
   assert.match(verify, /Check your email/);
   assert.match(verify, /email \|\| "your email"/);
-  assert.match(verify, /click the sign-in link/);
-  assert.match(verify, /Spam or Promotions/);
-  assert.match(verify, /Resend sign-in link/);
+  assert.match(
+    verify,
+    /Enter the 6-digit code we sent you, or click the sign-in link in your email\./,
+  );
+
+  assert.match(verify, /Array\(6\)\.fill\(""\)/);
+  assert.match(verify, /onPaste=\{handlePaste\}/);
+  assert.match(verify, /event\.clipboardData\.getData\("text"\)/);
+  assert.match(verify, /refs\.current\[index \+ 1\]\?\.focus\(\)/);
+  assert.match(verify, /event\.key === "Backspace"/);
+  assert.match(verify, /refs\.current\[index - 1\]\?\.focus\(\)/);
+  assert.match(verify, /nextDigits\.every\(Boolean\)/);
+  assert.equal(
+    (verify.match(/void verify\(nextDigits\.join\(""\)\)/g) ?? []).length,
+    2,
+  );
+  assert.match(verify, /inputMode="numeric"/);
+  assert.match(verify, /autoComplete="one-time-code"/);
+  assert.match(verify, /aria-label=\{`Digit \$\{index \+ 1\}`\}/);
+  assert.match(verify, /Verify Code/);
+
+  assert.match(verify, /function isInvalidOrExpiredOtpError\(message: string\): boolean/);
+  assert.match(verify, /verifyOtp\(\{\s*email,\s*token,\s*type: "email"\s*\}\)/);
+  assert.match(
+    verify,
+    /if \(verifyError && isInvalidOrExpiredOtpError\(verifyError\.message\)\)/,
+  );
+  assert.match(verify, /verifyOtp\(\{\s*email,\s*token,\s*type: "signup"\s*\}\)/);
+  assert.doesNotMatch(verify, /type: "magiclink"/);
+  assert.match(
+    verify,
+    /Invalid or expired code\. Check your latest email or request a new one\./,
+  );
+  assert.match(verify, /params\.get\("next"\)/);
+  assert.match(
+    verify,
+    /safeAuthRedirectPath\(params\.get\("next"\), getStartedRoleHref\(query\)\)/,
+  );
+  assert.match(verify, /router\.push\(nextPath\)/);
+  assert.match(verify, /router\.refresh\(\)/);
+
+  assert.match(
+    verify,
+    /Prefer a link\? Click the Sign in button in the email we sent you—this tab or the email tab will log you straight in\./,
+  );
+  assert.match(verify, /Resend email in \$\{cooldown\}s/);
+  assert.match(verify, /: "Resend email"/);
   assert.match(verify, /cooldown > 0/);
   assert.match(verify, /Use a different email/);
   assert.match(verify, /getStartedHref\(query\)/);
@@ -175,7 +217,7 @@ test("passwordless onboarding is magic-link only", () => {
   );
   assert.doesNotMatch(
     verify,
-    /verifyOtp|one-time-code|Security Check|Verify Code|Digit \$\{|Array\(6\)|six-digit/i,
+    /Resend code or link|We sent a sign-in link and a 6-digit code|magic-link only/,
   );
 
   const callback = source("app/auth/callback/route.ts");

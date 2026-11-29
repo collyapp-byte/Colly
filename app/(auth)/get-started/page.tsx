@@ -46,7 +46,7 @@ function AccountEntryInner() {
       }
       router.push(getStartedVerifyHref(email, query));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send the sign-in link.");
+      setError(err instanceof Error ? err.message : "Could not send the sign-in email.");
     } finally {
       setPending(false);
     }
@@ -62,8 +62,8 @@ function AccountEntryInner() {
       </h1>
       <p className="mt-1.5 text-[13px] text-muted">
         {signup
-          ? "Start with your email. We will send a secure sign-in link."
-          : "Enter your email and we will send a secure sign-in link."}
+          ? "Start with your email. We will send a secure sign-in link or code."
+          : "Enter your email and we will send a secure sign-in link or code."}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-5">
