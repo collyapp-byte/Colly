@@ -5,12 +5,15 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  getStartedAuthCallbackUrl,
   getStartedFormHref,
   getStartedHref,
   getStartedRoleHref,
+  getStartedVerifyErrorHref,
   getStartedVerifyHref,
   parseGetStartedRole,
   readGetStartedQuery,
+  safeAuthRedirectPath,
   type GetStartedQuery,
 } from "../lib/get-started";
 import { isPublicRoute } from "../lib/public-routes";
@@ -90,6 +93,32 @@ test("get-started hrefs preserve conversion params without leaking unknown value
   );
 });
 
+test("auth callback URLs and redirect targets stay on this app", () => {
+  assert.equal(
+    safeAuthRedirectPath("/get-started/role?role=agent&ref=AG-7"),
+    "/get-started/role?role=agent&ref=AG-7",
+  );
+  assert.equal(safeAuthRedirectPath("https://evil.example"), "/dashboard");
+  assert.equal(safeAuthRedirectPath("//evil.example"), "/dashboard");
+  assert.equal(safeAuthRedirectPath("/\\evil.example"), "/dashboard");
+  assert.equal(safeAuthRedirectPath(null, "/get-started"), "/get-started");
+
+  assert.equal(
+    getStartedAuthCallbackUrl("https://colly.com.ng", "ada@example.com", {
+      role: "business",
+      ref: "AG-42",
+    }),
+    "https://colly.com.ng/auth/callback?next=%2Fget-started%2Frole%3Frole%3Dbusiness%26ref%3DAG-42&email=ada%40example.com",
+  );
+  assert.equal(
+    getStartedVerifyErrorHref("ada@example.com", {
+      role: "business",
+      ref: "AG-42",
+    }),
+    "/get-started/verify?email=ada%40example.com&role=business&ref=AG-42&error=link",
+  );
+});
+
 test("legacy auth pages redirect into get-started and keep the query", () => {
   for (const path of [
     "app/(auth)/login/page.tsx",
@@ -116,6 +145,37 @@ test("legacy auth pages redirect into get-started and keep the query", () => {
     source("app/(auth)/get-started/role/page.tsx"),
     /getStartedFormHref\(role, query\)/,
   );
+});
+
+test("passwordless onboarding accepts sign-in links and six-digit codes", () => {
+  const entry = source("app/(auth)/get-started/page.tsx");
+  assert.match(
+    entry,
+    /emailRedirectTo: getStartedAuthCallbackUrl\(\s*window\.location\.origin,\s*email,\s*query,\s*\)/,
+  );
+  assert.match(entry, /secure sign-in link or code/);
+
+  const verify = source("app/(auth)/get-started/verify/page.tsx");
+  assert.match(verify, /params\.get\("error"\)/);
+  assert.match(verify, /secure sign-in link we emailed you/);
+  assert.match(
+    verify,
+    /emailRedirectTo: getStartedAuthCallbackUrl\(\s*window\.location\.origin,\s*email,\s*query,\s*\)/,
+  );
+  assert.match(
+    verify,
+    /verifyOtp\(\{[\s\S]*?email,[\s\S]*?token,[\s\S]*?type: "email"/,
+  );
+
+  const callback = source("app/auth/callback/route.ts");
+  assert.match(callback, /safeAuthRedirectPath\(searchParams\.get\("next"\)\)/);
+  assert.match(callback, /exchangeCodeForSession\(code\)/);
+  assert.match(callback, /verifyOtp\(\{ token_hash: tokenHash, type \}\)/);
+  assert.match(callback, /getStartedVerifyErrorHref\(email, failureQuery\)/);
+
+  const onboarding = source("lib/onboarding-actions.ts");
+  assert.match(onboarding, /sessionEmail\(\)/);
+  assert.match(onboarding, /UNUSED_PASSWORD = ""/);
 });
 
 test("get-started is reachable anonymously but stays out of search results", () => {

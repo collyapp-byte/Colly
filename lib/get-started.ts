@@ -96,3 +96,48 @@ export function getStartedFormHref(
 ): string {
   return appendQuery(`/get-started/${role}`, query);
 }
+
+export const AUTH_CALLBACK_PATH = "/auth/callback";
+
+export function safeAuthRedirectPath(
+  value: string | null | undefined,
+  fallback = "/dashboard",
+): string {
+  if (!value) return fallback;
+  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+    return fallback;
+  }
+  if (/[\u0000-\u001F\u007F]/.test(value)) return fallback;
+
+  try {
+    const parsed = new URL(value, "https://auth.local");
+    if (parsed.origin !== "https://auth.local") return fallback;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
+export function getStartedAuthCallbackUrl(
+  origin: string,
+  email: string,
+  query: Partial<GetStartedQuery> = {},
+): string {
+  const url = new URL(AUTH_CALLBACK_PATH, origin);
+  url.searchParams.set("next", getStartedRoleHref(query));
+
+  const trimmedEmail = email.trim();
+  if (trimmedEmail) url.searchParams.set("email", trimmedEmail);
+
+  return url.toString();
+}
+
+export function getStartedVerifyErrorHref(
+  email: string,
+  query: Partial<GetStartedQuery> = {},
+  reason = "link",
+): string {
+  const href = getStartedVerifyHref(email, query);
+  const separator = href.includes("?") ? "&" : "?";
+  return `${href}${separator}error=${encodeURIComponent(reason)}`;
+}

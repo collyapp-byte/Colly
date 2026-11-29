@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import {
+  getStartedAuthCallbackUrl,
   getStartedVerifyHref,
   readGetStartedQuery,
 } from "@/lib/get-started";
@@ -30,7 +31,14 @@ function AccountEntryInner() {
       const supabase = createClient();
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: signup },
+        options: {
+          shouldCreateUser: signup,
+          emailRedirectTo: getStartedAuthCallbackUrl(
+            window.location.origin,
+            email,
+            query,
+          ),
+        },
       });
       if (otpError) {
         setError(otpError.message);
@@ -54,8 +62,8 @@ function AccountEntryInner() {
       </h1>
       <p className="mt-1.5 text-[13px] text-muted">
         {signup
-          ? "Start with your email. We will send a code to confirm it."
-          : "Enter your email and we will send a one-time code."}
+          ? "Start with your email. We will send a secure sign-in link or code."
+          : "Enter your email and we will send a secure sign-in link or code."}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-5">
@@ -83,7 +91,7 @@ function AccountEntryInner() {
           disabled={pending}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-button-ink text-[13.5px] font-semibold text-white transition-all duration-250 hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
         >
-          {pending ? "Sending code…" : "Continue"}
+          {pending ? "Sending email…" : "Continue"}
           {!pending && <ArrowRight className="h-4 w-4" aria-hidden />}
         </button>
       </form>

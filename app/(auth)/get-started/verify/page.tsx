@@ -3,7 +3,11 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { getStartedRoleHref, readGetStartedQuery } from "@/lib/get-started";
+import {
+  getStartedAuthCallbackUrl,
+  getStartedRoleHref,
+  readGetStartedQuery,
+} from "@/lib/get-started";
 import { createClient } from "@/lib/supabase/client";
 
 function VerifyInner() {
@@ -11,6 +15,7 @@ function VerifyInner() {
   const params = useSearchParams();
   const email = params.get("email") ?? "";
   const query = readGetStartedQuery(params);
+  const linkError = params.get("error");
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +66,9 @@ function VerifyInner() {
         type: "email",
       });
       if (verifyError) {
-        setError(verifyError.message);
+        setError(
+          "That code is invalid or expired. If your email had a sign-in link, open it instead.",
+        );
         return;
       }
       router.push(getStartedRoleHref(query));
@@ -80,7 +87,14 @@ function VerifyInner() {
       const supabase = createClient();
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true },
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: getStartedAuthCallbackUrl(
+            window.location.origin,
+            email,
+            query,
+          ),
+        },
       });
       if (otpError) {
         setError(otpError.message);
@@ -101,7 +115,7 @@ function VerifyInner() {
         Security Check
       </h1>
       <p className="mt-1.5 text-[13px] text-muted">
-        Enter the code sent to{" "}
+        Use the secure sign-in link we emailed you, or enter the code sent to{" "}
         <span className="font-medium text-main">{email || "your email"}</span>
       </p>
 
@@ -128,6 +142,12 @@ function VerifyInner() {
         ))}
       </div>
 
+      {linkError && (
+        <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          That sign-in link is invalid or has expired. Request a new email below.
+        </p>
+      )}
+
       {error && (
         <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:bg-red-950/40 dark:text-red-300">
           {error}
@@ -149,7 +169,7 @@ function VerifyInner() {
         disabled={cooldown > 0}
         className="mt-3 h-11 w-full rounded-full border border-card-border text-[12.5px] font-medium text-muted transition-all duration-250 hover:bg-surface-muted hover:text-main active:scale-[0.98] disabled:opacity-70"
       >
-        {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+        {cooldown > 0 ? `Resend email in ${cooldown}s` : "Resend email"}
       </button>
     </div>
   );
