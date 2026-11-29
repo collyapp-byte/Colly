@@ -8,6 +8,7 @@ import {
   getStartedVerifyHref,
   readGetStartedQuery,
 } from "@/lib/get-started";
+import { SUPPORT_EMAIL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/client";
 import { isValidEmail } from "@/lib/validators";
 
@@ -105,6 +106,15 @@ function AccountEntryInner() {
         >
           {signup ? "Sign in" : "Sign up"}
         </button>
+      </p>
+      <p className="mt-4 border-t border-card-border pt-4 text-center text-[12px] text-muted">
+        Need help?{" "}
+        <a
+          href={`mailto:${SUPPORT_EMAIL}`}
+          className="font-semibold text-main underline underline-offset-2 transition-opacity hover:opacity-70"
+        >
+          Email {SUPPORT_EMAIL}
+        </a>
       </p>
     </div>
   );

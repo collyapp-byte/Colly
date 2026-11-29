@@ -56,6 +56,42 @@ export const SITE_DISAMBIGUATION =
 
 export const SITE_EMAIL = "support@colly.com.ng";
 
+export const SUPPORT_EMAIL = "getcolly@gmail.com";
+export const SUPPORT_FAQ_PATH = "/#faq";
+
+function configuredPhone(value: string | undefined): string | null {
+  const phone = value?.trim();
+  return phone ? phone : null;
+}
+
+export function supportPhone(): string | null {
+  return configuredPhone(process.env.NEXT_PUBLIC_SUPPORT_PHONE);
+}
+
+export function supportWhatsApp(): string | null {
+  return (
+    configuredPhone(process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP) ?? supportPhone()
+  );
+}
+
+function phoneDigits(phone: string): string {
+  const trimmed = phone.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.startsWith("2340")) return `234${digits.slice(4)}`;
+  if (!trimmed.startsWith("+") && digits.startsWith("0")) {
+    return `234${digits.slice(1)}`;
+  }
+  return digits;
+}
+
+export function telHref(phone: string): string {
+  return `tel:+${phoneDigits(phone)}`;
+}
+
+export function whatsappHref(phone: string): string {
+  return `https://wa.me/${phoneDigits(phone)}`;
+}
+
 /** Open Graph locale and BCP-47 language tag for the Nigerian market. */
 export const SITE_LOCALE = "en_NG";
 export const SITE_LANGUAGE = "en-NG";

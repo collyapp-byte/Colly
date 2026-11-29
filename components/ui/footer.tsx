@@ -7,6 +7,14 @@ import {
 } from "@/lib/competitors";
 import { COUNTRIES, countryPath } from "@/lib/countries";
 import { LOCATIONS, LOCATIONS_HUB_PATH, locationPath } from "@/lib/locations";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_FAQ_PATH,
+  supportPhone,
+  supportWhatsApp,
+  telHref,
+  whatsappHref,
+} from "@/lib/site";
 
 /**
  * Global site footer. Rendered at the bottom of the public, auth, agent and
@@ -14,7 +22,7 @@ import { LOCATIONS, LOCATIONS_HUB_PATH, locationPath } from "@/lib/locations";
  * the site carries — so it is also where the programmatic pages get their
  * sitewide entry point.
  *
- * Two of the four columns exist for crawlability:
+ * Two of the columns exist for crawlability:
  *
  * - **Compare** lists the `/vs` hub and every competitor from
  *   `lib/competitors.ts`, so the comparison pages are one click from anywhere
@@ -26,7 +34,7 @@ import { LOCATIONS, LOCATIONS_HUB_PATH, locationPath } from "@/lib/locations";
  * Labels and hrefs come from the data modules, so a new competitor or a renamed
  * city appears here without touching this file.
  */
-type FooterLink = { href: string; label: string };
+type FooterLink = { href: string; label: string; external?: boolean };
 
 const PRODUCT_LINKS: readonly FooterLink[] = [
   { href: "/pricing", label: "Pricing" },
@@ -69,6 +77,24 @@ const LEGAL_LINKS: readonly FooterLink[] = [
   { href: "/account/delete", label: "Delete Account" },
 ];
 
+function supportLinks(): readonly FooterLink[] {
+  const phone = supportPhone();
+  const whatsapp = supportWhatsApp();
+  return [
+    { href: `mailto:${SUPPORT_EMAIL}`, label: SUPPORT_EMAIL },
+    ...(phone ? [{ href: telHref(phone), label: `Call ${phone}` }] : []),
+    ...(whatsapp
+      ? [
+          {
+            href: whatsappHref(whatsapp),
+            label: "Chat on WhatsApp",
+            external: true,
+          },
+        ]
+      : []),
+    { href: SUPPORT_FAQ_PATH, label: "Help / FAQs" },
+  ];
+}
 
 function FooterColumn({
   title,
@@ -77,6 +103,7 @@ function FooterColumn({
   title: string;
   links: readonly FooterLink[];
 }) {
+  const linkClass = "transition-all duration-250 hover:text-main";
   return (
     <nav aria-label={title}>
       <p className="text-xs font-semibold uppercase tracking-wider text-main">
@@ -85,12 +112,20 @@ function FooterColumn({
       <ul className="mt-3 space-y-2">
         {links.map((link) => (
           <li key={link.href}>
-            <Link
-              href={link.href}
-              className="transition-all duration-250 hover:text-main"
-            >
-              {link.label}
-            </Link>
+            {link.external ? (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                {link.label}
+              </a>
+            ) : (
+              <Link href={link.href} className={linkClass}>
+                {link.label}
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -105,7 +140,7 @@ export function Footer() {
       className="border-t border-card-border bg-card-surface px-4 py-10 text-xs text-muted"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <p className="font-display text-sm font-bold text-main">
               Colly AI
@@ -117,11 +152,18 @@ export function Footer() {
               assistants for SMEs. We are not affiliated with any other
               businesses or individuals using the name Colly.
             </p>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="mt-3 inline-block font-medium text-main underline underline-offset-2 transition-opacity hover:opacity-70"
+            >
+              Email support: {SUPPORT_EMAIL}
+            </a>
           </div>
 
           <FooterColumn title="Product" links={PRODUCT_LINKS} />
           <FooterColumn title="Compare" links={COMPARE_LINKS} />
           <FooterColumn title="Locations" links={LOCATION_LINKS} />
+          <FooterColumn title="Support" links={supportLinks()} />
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-card-border pt-6">

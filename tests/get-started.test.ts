@@ -17,7 +17,15 @@ import {
   type GetStartedQuery,
 } from "../lib/get-started";
 import { isPublicRoute } from "../lib/public-routes";
-import { PRIVATE_PATHS } from "../lib/site";
+import {
+  PRIVATE_PATHS,
+  SUPPORT_EMAIL,
+  SUPPORT_FAQ_PATH,
+  supportPhone,
+  supportWhatsApp,
+  telHref,
+  whatsappHref,
+} from "../lib/site";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -229,6 +237,70 @@ test("passwordless onboarding supports six-digit codes and sign-in links", () =>
   const onboarding = source("lib/onboarding-actions.ts");
   assert.match(onboarding, /sessionEmail\(\)/);
   assert.match(onboarding, /UNUSED_PASSWORD = ""/);
+});
+
+test("sitewide footer and get-started cards expose support contact", () => {
+  assert.equal(SUPPORT_EMAIL, "getcolly@gmail.com");
+  assert.equal(SUPPORT_FAQ_PATH, "/#faq");
+
+  const previousPhone = process.env.NEXT_PUBLIC_SUPPORT_PHONE;
+  const previousWhatsapp = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP;
+  try {
+    delete process.env.NEXT_PUBLIC_SUPPORT_PHONE;
+    delete process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP;
+    assert.equal(supportPhone(), null);
+    assert.equal(supportWhatsApp(), null);
+
+    process.env.NEXT_PUBLIC_SUPPORT_PHONE = "+234 800 123 4567";
+    assert.equal(supportPhone(), "+234 800 123 4567");
+    assert.equal(supportWhatsApp(), "+234 800 123 4567");
+
+    process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP = "+234 (0) 800 765 4321";
+    assert.equal(supportWhatsApp(), "+234 (0) 800 765 4321");
+    assert.equal(telHref("+234 (0) 800 123 4567"), "tel:+2348001234567");
+    assert.equal(
+      whatsappHref("+234 (0) 800 123 4567"),
+      "https://wa.me/2348001234567",
+    );
+  } finally {
+    if (previousPhone === undefined) {
+      delete process.env.NEXT_PUBLIC_SUPPORT_PHONE;
+    } else {
+      process.env.NEXT_PUBLIC_SUPPORT_PHONE = previousPhone;
+    }
+    if (previousWhatsapp === undefined) {
+      delete process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP;
+    } else {
+      process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP = previousWhatsapp;
+    }
+  }
+
+  const footer = source("components/ui/footer.tsx");
+  assert.match(footer, /<footer\s+data-print-hide/);
+  assert.match(footer, /title="Support"/);
+  assert.match(footer, /mailto:\$\{SUPPORT_EMAIL\}/);
+  assert.match(footer, /Email support: \{SUPPORT_EMAIL\}/);
+  assert.match(footer, /telHref\(phone\)/);
+  assert.match(footer, /whatsappHref\(whatsapp\)/);
+  assert.match(footer, /href: SUPPORT_FAQ_PATH/);
+  assert.match(footer, /lg:grid-cols-5/);
+
+  for (const path of [
+    "app/(auth)/get-started/page.tsx",
+    "app/(auth)/get-started/verify/page.tsx",
+  ]) {
+    const page = source(path);
+    assert.match(page, /Need help\?\{" "\}/);
+    assert.match(page, /href=\{`mailto:\$\{SUPPORT_EMAIL\}`\}/);
+    assert.match(page, /Email \{SUPPORT_EMAIL\}/);
+  }
+
+  const env = source(".env.example");
+  assert.match(env, /^NEXT_PUBLIC_SUPPORT_PHONE=""$/m);
+  assert.match(
+    env,
+    /^NEXT_PUBLIC_SUPPORT_WHATSAPP="" # falls back to NEXT_PUBLIC_SUPPORT_PHONE$/m,
+  );
 });
 
 test("get-started is reachable anonymously but stays out of search results", () => {
