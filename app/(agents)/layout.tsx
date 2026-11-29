@@ -9,14 +9,14 @@ import { requireAgent } from "@/lib/agent-auth";
  * Same constraint as the business dashboard layout: `next.config.ts` turns on
  * `cacheComponents`, so this layout must not set `export const dynamic`. The
  * auth check runs at the layout level (outside Suspense) so `requireAgent()`'s
- * redirect to /agents/login is not swallowed while streaming.
+ * redirect to /get-started?role=agent is not swallowed while streaming.
  */
 
 /*
  * `instant = false` opts this segment out of the static-shell / instant-nav
  * validation that Cache Components runs, because the auth check below blocks on
  * purpose: the layout must resolve the agent before rendering so a signed-out
- * visitor is redirected to /agents/login instead of streaming a shell. Without
+ * visitor is redirected to /get-started?role=agent instead of streaming a shell. Without
  * this, `next build` fails with "Route ... encountered uncached or runtime data
  * during prerendering".
  */
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s · Colly Agents",
   },
   // Every route in this group calls `requireAgent()` and bounces to
-  // /agents/login when signed out, so nothing here should be indexed.
+  // /get-started?role=agent when signed out, so nothing here should be indexed.
   robots: { index: false, follow: false },
 };
 

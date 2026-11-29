@@ -12,8 +12,8 @@ import { logout } from "@/lib/auth-actions";
 /**
  * Signed-out screens: login, signup, password reset, email verification.
  * They are thin, near-duplicate forms that must not compete with the marketing
- * pages in search results, so the whole group is marked noindex. `/signup` is
- * therefore absent from `app/sitemap.ts` too.
+ * pages in search results, so the whole group is marked noindex. `/get-started`
+ * is therefore absent from `app/sitemap.ts` too.
  */
 export const metadata: Metadata = {
   robots: { index: false, follow: false },

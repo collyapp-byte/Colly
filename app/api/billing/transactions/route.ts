@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentBusinessId } from "@/lib/auth";
 
@@ -9,6 +10,7 @@ function unauthorized() {
 // GET /api/billing/transactions
 // Lists the signed-in business's payment history, newest first.
 export async function GET() {
+  await connection();
   try {
     const businessId = await getCurrentBusinessId();
 

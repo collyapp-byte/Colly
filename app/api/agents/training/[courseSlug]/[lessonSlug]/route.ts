@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 
@@ -10,6 +11,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ courseSlug: string; lessonSlug: string }> },
 ) {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

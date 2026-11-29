@@ -261,7 +261,7 @@ function VerifyEmailContent() {
       </div>
 
       <p className="mt-8 text-center text-sm text-gray-500">
-        <Link href="/login?role=business" className="font-medium text-colly hover:underline">
+        <Link href="/get-started?role=business" className="font-medium text-colly hover:underline">
           Back to sign in
         </Link>
       </p>

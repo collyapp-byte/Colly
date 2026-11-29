@@ -76,7 +76,7 @@ async function InviteContent({ params }: { params: Promise<{ id: string }> }) {
         </p>
         <p className="mt-6 text-sm text-gray-500">
           <Link
-            href="/login?role=business"
+            href="/get-started?role=business"
             className="font-medium text-colly transition-colors hover:text-colly-hover"
           >
             Go to sign in

@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentBusinessId } from "@/lib/auth";
 
@@ -10,6 +11,7 @@ function unauthorized() {
 // Sum and count of the business's paid sales created since the start of today
 // (local time). Feeds the "Today's Sales" card on the overview page.
 export async function GET() {
+  await connection();
   try {
     const businessId = await getCurrentBusinessId();
 

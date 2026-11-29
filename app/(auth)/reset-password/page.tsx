@@ -169,7 +169,7 @@ function ResetPasswordContent() {
       }
 
       toast.success("Password updated. Please sign in.");
-      router.push("/login");
+      router.push("/get-started");
     } catch {
       toast.error("Could not update your password. Please try again.");
     } finally {
@@ -271,7 +271,7 @@ function ResetPasswordContent() {
 
       <p className="mt-6 text-sm text-gray-500">
         <Link
-          href="/login"
+          href="/get-started"
           className="font-medium text-colly transition-colors hover:text-colly-hover"
         >
           Back to sign in

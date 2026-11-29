@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { isMissingConfigError } from "@/lib/supabase/env";
-import { FREE_PLAN_LIMITS } from "@/lib/plans";
+import { DEFAULT_INDUSTRY, industryFromSlug } from "@/lib/business";
+import { FREE_PLAN_LIMITS, isPlanTierName } from "@/lib/plans";
 import type { AuthFormState } from "@/lib/auth-form";
 import { isValidEmail } from "@/lib/validators";
 
@@ -49,7 +50,10 @@ export async function completeBusinessOnboarding(
   const businessName = readField(formData, "businessName");
   const ownerName = readField(formData, "ownerName");
   const phone = readField(formData, "phone");
-  const agentId = readField(formData, "agentId");
+  const agentId = readField(formData, "agentId") || readField(formData, "ref");
+  const industry = industryFromSlug(readField(formData, "industry"));
+  const plan = readField(formData, "plan");
+  const selectedPlan = isPlanTierName(plan) ? plan : null;
 
   if (!businessName || !ownerName || !phone) {
     return { error: "Please fill in every field.", notice: null };
@@ -87,12 +91,23 @@ export async function completeBusinessOnboarding(
         },
       });
     }
+    if (industry || selectedPlan) {
+      await prisma.business.update({
+        where: { id: existing.businessId },
+        data: {
+          ...(industry ? { industry } : {}),
+          ...(selectedPlan ? { selectedPlan } : {}),
+        },
+      });
+    }
   } else {
     const business = await prisma.business.create({
       data: {
         name: businessName,
         phone,
         whatsappNumber: phone,
+        industry: industry ?? DEFAULT_INDUSTRY,
+        selectedPlan,
         plan: "free",
         planStatus: "inactive",
         planCredits: FREE_PLAN_LIMITS.credits,

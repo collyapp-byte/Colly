@@ -212,7 +212,7 @@ function CityLanding({ location }: { location: Location }) {
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/signup?role=business"
+              href="/get-started?role=business"
               className="rounded-lg bg-[#FF6600] px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#E65C00]"
             >
               Start free in {location.city}

@@ -129,7 +129,7 @@ export function WorkspacesModal({
               </span>
             ) : (
               <Link
-                href="/signup?role=business"
+                href="/get-started/role?role=business"
                 onClick={onClose}
                 className="flex items-center gap-1 rounded-full border border-card-border px-2.5 py-1 text-[11px] font-semibold text-main transition-all duration-250 hover:bg-surface-muted active:scale-[0.97]"
               >
@@ -161,7 +161,7 @@ export function WorkspacesModal({
               </span>
             ) : (
               <Link
-                href="/agents/signup"
+                href="/get-started/role?role=agent"
                 onClick={onClose}
                 className="flex items-center gap-1 rounded-full border border-card-border px-2.5 py-1 text-[11px] font-semibold text-main transition-all duration-250 hover:bg-surface-muted active:scale-[0.97]"
               >

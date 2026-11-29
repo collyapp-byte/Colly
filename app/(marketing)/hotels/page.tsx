@@ -27,7 +27,7 @@ import { FREE_PLAN_LIMITS, PLANS, REPLY_CREDIT_COSTS } from "@/lib/plans";
  * Hotel Management vertical landing page.
  *
  * `/hotels` is the vertical's front door. Its whole job is to hand a hotel owner
- * to `/signup?role=business&industry=hotel`, which stores `industry: "HOTEL"` on
+ * to `/get-started?role=business&industry=hotel`, which stores `industry: "HOTEL"` on
  * the Business row; that flag is what turns the assistant into a receptionist
  * (lib/chat-engine.ts#HOTEL_PERSONA: ask for check-in AND check-out, then book).
  * So every call to action here carries the industry — a hotel that signs up from
@@ -42,7 +42,7 @@ import { FREE_PLAN_LIMITS, PLANS, REPLY_CREDIT_COSTS } from "@/lib/plans";
  * Prices and credit counts are read from `lib/plans.ts`, so this page can never
  * advertise a price the checkout does not charge.
  */
-const SIGNUP_HREF = "/signup?role=business&industry=hotel";
+const SIGNUP_HREF = "/get-started?role=business&industry=hotel";
 
 const HOTEL_DESCRIPTION =
   "Colly AI is a 24/7 AI receptionist for Nigerian hotels: it quotes your room rates, asks for check-in and check-out dates, and records the booking for your front desk on Telegram and Web Chat.";

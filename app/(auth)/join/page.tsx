@@ -5,5 +5,5 @@ import { redirect } from "next/navigation";
  * accept, so send the visitor to sign in rather than a bare 404.
  */
 export default function JoinIndexPage() {
-  redirect("/login?role=business");
+  redirect("/get-started?role=business");
 }

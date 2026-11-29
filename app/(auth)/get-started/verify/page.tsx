@@ -3,12 +3,14 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
+import { getStartedRoleHref, readGetStartedQuery } from "@/lib/get-started";
 import { createClient } from "@/lib/supabase/client";
 
 function VerifyInner() {
   const router = useRouter();
   const params = useSearchParams();
   const email = params.get("email") ?? "";
+  const query = readGetStartedQuery(params);
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +64,7 @@ function VerifyInner() {
         setError(verifyError.message);
         return;
       }
-      router.push("/get-started/role");
+      router.push(getStartedRoleHref(query));
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not verify the code.");

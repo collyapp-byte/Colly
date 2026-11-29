@@ -118,7 +118,7 @@ function AgentSignupForm() {
 
       {!isOAuth && (
         <>
-          <div className="mt-6"><GoogleButton label="Sign up with Google" redirectTo="/auth/callback?next=/signup?role=agent" /></div>
+          <div className="mt-6"><GoogleButton label="Sign up with Google" redirectTo="/auth/callback?next=/get-started?role=agent" /></div>
           <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-gray-200" /><span className="text-xs font-medium uppercase tracking-wide text-gray-400">Or continue with</span><span className="h-px flex-1 bg-gray-200" /></div>
         </>
       )}
@@ -143,7 +143,7 @@ function AgentSignupForm() {
         <Button type="submit" variant="primary" loading={pending} className="w-full">{isOAuth ? "Complete Agent Profile" : "Create agent account"}</Button>
       </form>
 
-      <p className="mt-6 text-sm text-gray-500">Already an agent? <Link href="/login?role=agent" className="font-medium text-colly hover:underline">Sign in</Link></p>
+      <p className="mt-6 text-sm text-gray-500">Already an agent? <Link href="/get-started?role=agent" className="font-medium text-colly hover:underline">Sign in</Link></p>
     </div>
   );
 }

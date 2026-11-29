@@ -31,7 +31,7 @@ export function BusinessSignupForm({
 }: {
   referredBy?: string;
   selectedPlan?: string;
-  /** Vertical from `/signup?industry=hotel`, already normalised by the page. */
+  /** Vertical from `/get-started?industry=hotel`, already normalised by the page. */
   industry?: Industry | null;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -321,7 +321,7 @@ export function BusinessSignupForm({
       <p className="mt-6 text-sm text-gray-500">
         Already have an account?{" "}
         <Link
-          href="/login?role=business"
+          href="/get-started?role=business"
           className="font-medium text-colly transition-colors hover:text-colly-hover"
         >
           Sign in
@@ -331,7 +331,7 @@ export function BusinessSignupForm({
       <p className="mt-3 text-center text-xs text-gray-400">
         Want to sell Colly?{" "}
         <Link
-          href="/signup?role=agent"
+          href="/get-started?role=agent"
           className="font-medium text-colly transition-colors hover:text-colly-hover"
         >
           Apply to our Agent Program here.

@@ -51,7 +51,9 @@ export default function AgentReferralsPage() {
   }
 
   const { agentNumber, referrals } = data;
-  const referralLink = origin ? `${origin}/signup?ref=${agentNumber}` : "";
+  const referralLink = origin
+    ? `${origin}/get-started?role=business&ref=${agentNumber}`
+    : "";
 
   async function handleCopy() {
     try {

@@ -11,7 +11,7 @@
  *
  * The file is served from `public/` at `/sw.js`, so its scope is `/` (the
  * whole app). `proxy.ts` excludes it from the session matcher, otherwise a
- * signed-out request would be answered with a redirect to `/login` and the
+  * signed-out request would be answered with a redirect to `/get-started` and the
  * browser would reject the script.
  */
 

@@ -9,7 +9,7 @@ export function Hero({
   badge,
   heading,
   subhead,
-  ctaHref = "/signup?role=business",
+  ctaHref = "/get-started?role=business",
   ctaLabel = "Start Free",
   secondaryHref,
   secondaryLabel,

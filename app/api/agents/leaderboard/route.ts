@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 
@@ -13,6 +14,7 @@ type LeaderboardEntry = {
 // Top 5 agents for the current calendar month, ranked by referral count and
 // then by successful payout total.
 export async function GET() {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

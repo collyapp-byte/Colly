@@ -127,7 +127,7 @@ export function JoinTeamForm({ businessName, email, name }: JoinTeamFormProps) {
       {notice ? (
         <div className="mt-6">
           <Link
-            href="/login?role=business"
+            href="/get-started?role=business"
             className="font-medium text-colly transition-colors hover:text-colly-hover"
           >
             Go to sign in
@@ -183,7 +183,7 @@ export function JoinTeamForm({ businessName, email, name }: JoinTeamFormProps) {
       <p className="mt-6 text-sm text-gray-500">
         Already have a Colly account?{" "}
         <Link
-          href="/login?role=business"
+          href="/get-started?role=business"
           className="font-medium text-colly transition-colors hover:text-colly-hover"
         >
           Sign in

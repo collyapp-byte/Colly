@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import {
+  getStartedVerifyHref,
+  readGetStartedQuery,
+} from "@/lib/get-started";
 import { createClient } from "@/lib/supabase/client";
 import { isValidEmail } from "@/lib/validators";
 
-export default function AccountEntryPage() {
+function AccountEntryInner() {
   const router = useRouter();
+  const query = readGetStartedQuery(useSearchParams());
   const [email, setEmail] = useState("");
   const [signup, setSignup] = useState(false);
   const [pending, setPending] = useState(false);
@@ -32,7 +36,7 @@ export default function AccountEntryPage() {
         setError(otpError.message);
         return;
       }
-      router.push(`/get-started/verify?email=${encodeURIComponent(email)}`);
+      router.push(getStartedVerifyHref(email, query));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send the code.");
     } finally {
@@ -94,13 +98,14 @@ export default function AccountEntryPage() {
           {signup ? "Sign in" : "Sign up"}
         </button>
       </p>
-
-      <p className="mt-4 text-center text-[11.5px] text-hint">
-        Prefer a password?{" "}
-        <Link href="/login" className="underline underline-offset-2 hover:text-main">
-          Use the classic sign in
-        </Link>
-      </p>
     </div>
+  );
+}
+
+export default function AccountEntryPage() {
+  return (
+    <Suspense fallback={<div className="h-72 rounded-[24px] border border-card-border bg-card-surface" />}>
+      <AccountEntryInner />
+    </Suspense>
   );
 }

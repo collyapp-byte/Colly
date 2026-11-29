@@ -140,8 +140,8 @@ export type PublicPage = {
  *
  * - the dashboard (`/dashboard`, `/settings/*`, `/products`, …) and the agent
  *   area (`/agents/*`) sit behind `requireAuth()` / `requireAgent()`;
- * - `/login`, `/signup` and the password flows are thin auth screens and are
- *   marked `noindex` (see the `(auth)` layout);
+ * - `/get-started`, the legacy auth URLs and the password flows are thin auth
+ *   screens and are marked `noindex` (see the `(auth)` layout);
  * - `/chat/[businessId]` is a per-business customer widget;
  * - `/verify/[agentNumber]` is generated per agent, so it is crawlable but not
  *   listed here (a sitemap cannot enumerate it without a database query).
@@ -149,14 +149,14 @@ export type PublicPage = {
  * `tests/seo.test.ts` checks that nothing in `robots.ts` blocks these paths, and
  * that the proxy (`lib/public-routes.ts`, which derives its marketing/legal
  * entries from this list) lets a signed-out visitor reach every one of them — a
- * sitemap URL that redirects to `/login` is invisible to crawlers.
+ * sitemap URL that redirects to `/get-started` is invisible to crawlers.
  */
 export const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/pricing", changeFrequency: "monthly", priority: 0.9 },
   { path: "/academy", changeFrequency: "monthly", priority: 0.8 },
   // Industry landing pages (`/hotels` is the first): one page per vertical, and
-  // the only front door that carries `?industry=…` into signup. Same priority as
+  // the only front door that carries `?industry=…` into onboarding. Same priority as
   // `/academy` keeps the list non-increasing, which `tests/seo.test.ts` asserts.
   { path: "/hotels", changeFrequency: "monthly", priority: 0.8 },
   // Programmatic GEO pages: city, country and competitor landing pages. Every
@@ -217,6 +217,7 @@ export const PRIVATE_PATHS: readonly string[] = [
   "/settings",
   "/find-an-agent",
   "/onboarding/",
+  "/get-started",
   "/login",
   "/signup",
   "/forgot-password",

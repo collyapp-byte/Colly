@@ -70,7 +70,7 @@ export async function getCurrentAgent(): Promise<Agent | null> {
   if (!agent) {
     console.warn(
       `[agent-auth] Supabase user ${authUser.id} (${authUser.email ?? "no email"}) is signed in but has no Agent row. ` +
-        "Sign the account up through /agents/signup.",
+        "Sign the account up through /get-started?role=agent.",
     );
   }
 
@@ -80,16 +80,16 @@ export async function getCurrentAgent(): Promise<Agent | null> {
 /**
  * The signed-in agent for server-rendered pages.
  *
- * Redirects to /agents/login when there is no session. If a session exists but
- * no Agent row is linked, it throws instead of redirecting: the proxy allows
- * signed-in visitors onto the agent pages, so redirecting to /agents/login could
- * loop for a business owner who happens to be signed in.
+ * Redirects to /get-started?role=agent when there is no session. If a session
+ * exists but no Agent row is linked, it throws instead of redirecting: the proxy
+ * allows signed-in visitors onto the agent pages, so redirecting to the agent
+ * signup could loop for a business owner who happens to be signed in.
  */
 export async function requireAgent(): Promise<Agent> {
   const authUser = await getSupabaseUser();
 
   if (!authUser) {
-    redirect("/agents/login");
+    redirect("/get-started?role=agent");
   }
 
   const agent = await loadAgent(authUser);
@@ -97,7 +97,7 @@ export async function requireAgent(): Promise<Agent> {
   if (!agent) {
     throw new Error(
       "You are signed in, but no agent account is linked to this account yet. " +
-        "Sign up through /agents/signup to create one.",
+        "Sign up through /get-started?role=agent to create one.",
     );
   }
 

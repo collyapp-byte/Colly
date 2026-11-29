@@ -141,8 +141,8 @@ test("/hotels is a public, sitemapped page that carries the industry into signup
 
   const page = readFileSync(pagePath, "utf8");
   assert.ok(
-    page.includes("/signup?role=business&industry=hotel"),
-    "the hotel CTA must carry the industry so signup stores it",
+    page.includes("/get-started?role=business&industry=hotel"),
+    "the hotel CTA must carry the industry so onboarding stores it",
   );
   assert.ok(page.includes('industry="HOTEL"'), "pricing must keep the industry");
   assert.ok(

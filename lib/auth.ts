@@ -168,7 +168,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     } else {
       console.warn(
         `[auth] Supabase user ${authUser.id} (${authUser.email ?? "no email"}) is signed in but has no User or TeamMember row. ` +
-          "Create the matching Business and User rows, invite the email as a TeamMember, or sign the account up through /signup.",
+          "Create the matching Business and User rows, invite the email as a TeamMember, or sign the account up through /get-started.",
       );
     }
   }
@@ -191,13 +191,12 @@ export async function getCurrentBusinessId(): Promise<string | null> {
 /**
  * The signed-in user plus their business, for server-rendered pages.
  *
- * Redirects to /login when there is no session. If a session exists but no
- * tenant is linked, an Agent session is redirected to /agents/dashboard (agents
- * must never see business pages); any other tenant-less session is redirected
- * to /signup, which lets the owner claim a business instead of hitting a crash
- * screen with no way to sign out. The proxy only bounces signed-in users away
- * from /login (and only when they already have a tenant), so /signup stays
- * reachable and this cannot loop.
+ * Redirects to /get-started when there is no session. If a session exists but
+ * no tenant is linked, an Agent session is redirected to /agents/dashboard
+ * (agents must never see business pages); any other tenant-less session is
+ * redirected to /get-started?role=business, which lets the owner claim a
+ * business instead of hitting a crash screen with no way to sign out. The proxy
+ * leaves /get-started reachable for signed-in accounts so this cannot loop.
  *
  * The returned `role` is what callers use to tell an OWNER from invited STAFF.
  */
@@ -205,7 +204,7 @@ export async function requireAuth(): Promise<AuthUser> {
   const authUser = await getSupabaseUser();
 
   if (!authUser) {
-    redirect("/login");
+    redirect("/get-started");
   }
 
   const user = await loadTenant(authUser);
@@ -216,7 +215,7 @@ export async function requireAuth(): Promise<AuthUser> {
       redirect("/agents/dashboard");
     }
 
-    redirect("/signup");
+    redirect("/get-started?role=business");
   }
 
   return user;
@@ -250,7 +249,7 @@ export type OwnerApiResult =
  * Owner-only guard for route handlers and server actions.
  *
  * The proxy intentionally leaves `/api` alone — callers expect JSON, not a 307
- * to /login — so this is what actually stops a staff session from spending the
+  * to /get-started — so this is what actually stops a staff session from spending the
  * business's money or re-pointing its channel: 401 when signed out, 403 with
  * `STAFF_DENIED_MESSAGE` when the account is STAFF. The tenant always comes from
  * the session, never from the request body.

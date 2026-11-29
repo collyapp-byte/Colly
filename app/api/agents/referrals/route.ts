@@ -1,9 +1,11 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 
 /** Businesses that signed up with this agent's ID. */
 export async function GET() {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentBusinessId } from "@/lib/auth";
 import { downgradeExpiredPlan, ensureFreeGrant } from "@/lib/credits";
@@ -34,6 +35,7 @@ function unauthorized() {
 // are demoted to Free first (see `downgradeExpiredPlan`), so the pills and the
 // billing pages always show the tier the business is actually entitled to.
 export async function GET() {
+  await connection();
   try {
     const businessId = await getCurrentBusinessId();
 

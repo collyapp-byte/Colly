@@ -37,6 +37,7 @@ import { LOCATIONS_HUB_PATH, getLocation } from "@/lib/locations";
  */
 const SESSION_FREE_PATHS: readonly string[] = [
   "/auth/callback",
+  "/get-started",
   "/chat",
   "/verify",
   "/verify-email",

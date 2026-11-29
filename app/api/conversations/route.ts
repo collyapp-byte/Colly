@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentBusinessId } from "@/lib/auth";
 import {
@@ -17,6 +18,7 @@ function unauthorized() {
 // customer and the single most recent message on each row. Keyset paginated:
 // pass `nextCursor` back as `cursor` for the following page.
 export async function GET(request: Request) {
+  await connection();
   try {
     const businessId = await getCurrentBusinessId();
 

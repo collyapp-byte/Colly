@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Briefcase, GraduationCap } from "lucide-react";
+import {
+  getStartedFormHref,
+  readGetStartedQuery,
+  type GetStartedRole,
+} from "@/lib/get-started";
 
-type Role = "business" | "agent";
-
-export default function RoleSelectionPage() {
+function RoleSelectionInner() {
   const router = useRouter();
-  const [role, setRole] = useState<Role>("business");
+  const query = readGetStartedQuery(useSearchParams());
+  const [role, setRole] = useState<GetStartedRole>(() => query.role ?? "business");
 
   return (
     <div className="rounded-[24px] border border-card-border bg-card-surface p-7 shadow-card sm:p-9">
@@ -41,16 +45,20 @@ export default function RoleSelectionPage() {
 
       <button
         type="button"
-        onClick={() =>
-          router.push(
-            role === "business" ? "/get-started/business" : "/get-started/agent",
-          )
-        }
+        onClick={() => router.push(getStartedFormHref(role, query))}
         className="mt-6 h-12 w-full rounded-full bg-button-ink text-[13.5px] font-semibold text-white transition-all duration-250 hover:opacity-90 active:scale-[0.98]"
       >
         Continue
       </button>
     </div>
+  );
+}
+
+export default function RoleSelectionPage() {
+  return (
+    <Suspense fallback={<div className="h-72 rounded-[24px] border border-card-border bg-card-surface" />}>
+      <RoleSelectionInner />
+    </Suspense>
   );
 }
 

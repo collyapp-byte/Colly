@@ -5,7 +5,7 @@ import { PRIVATE_PATHS, SITE_URL } from "@/lib/site";
  * `GET /robots.txt` — crawl everything public, nothing private.
  *
  * `app/api/*` is a Route Handler surface with no HTML to index, the dashboard
- * and the agent area sit behind auth (they redirect to `/login`, so indexing
+ * and the agent area sit behind auth (they redirect to `/get-started`, so indexing
  * them would only burn crawl budget), and `/chat/[businessId]` renders a single
  * business's customer widget. The public pages themselves are listed in
  * `app/sitemap.ts`.

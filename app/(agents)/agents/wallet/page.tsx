@@ -53,7 +53,7 @@ export default function AgentWalletPage() {
     try {
       const res = await fetch("/api/agents/bank-details");
       if (res.status === 401) {
-        router.push("/agents/login");
+        router.push("/get-started?role=agent");
         return;
       }
       const payload = await res.json();

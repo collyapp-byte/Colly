@@ -65,7 +65,7 @@ export async function signup(
   // anything missing or unrecognised falls back to the schema default.
   const channelField = readField(formData, "channel");
   const channel = isChannel(channelField) ? channelField : "TELEGRAM";
-  // The vertical from `/signup?industry=hotel`. Hidden field, so it is
+  // The vertical from `/get-started?industry=hotel`. Hidden field, so it is
   // re-validated here; an unknown or missing value leaves the Business row on
   // the schema default ("RETAIL").
   const industryField = readField(formData, "industry");
@@ -326,7 +326,7 @@ export async function signup(
  *
  * Returns whether the account has a tenant to show. `false` means there is
  * neither a `User` row nor an invited `TeamMember` row for this address: the
- * caller sends such an account to /signup, because a dashboard render would
+  * caller sends such an account to /get-started?role=business, because a dashboard render would
  * answer with "signed in, but no business is linked to this account yet".
  * Invited staff are matched on `TeamMember.email` (they never get a `User` row),
  * so a staff sign-in lands on /dashboard instead of the signup form.
@@ -354,7 +354,7 @@ async function linkTenantToAuthUser(
 
       console.warn(
         `[login] Supabase user ${supabaseUserId} (${email}) is signed in but has no User row. ` +
-          "Sending the account to /signup to create its business.",
+          "Sending the account to /get-started?role=business to create its business.",
       );
       return false;
     }
@@ -370,7 +370,7 @@ async function linkTenantToAuthUser(
   } catch (error) {
     // A lookup that errored says nothing about whether a tenant row exists, so
     // report "linked": a database blip must not hijack a working account to the
-    // signup form, and a genuinely unlinked account still lands on /signup on
+    // signup form, and a genuinely unlinked account still lands on /get-started on
     // the next sign-in (and on the render-time lookup in `loadTenant`).
     console.error("[login] could not link the tenant to the auth user:", error);
     return true;
@@ -418,9 +418,9 @@ export async function login(
   }
 
   // A Supabase account with no matching User row has no business to show, so it
-  // goes to /signup instead of a dashboard whose layout answers with "signed in,
+  // goes to /get-started?role=business instead of a dashboard whose layout answers with "signed in,
   // but no business is linked to this account yet".
-  redirect(hasTenant ? "/dashboard" : "/signup");
+  redirect(hasTenant ? "/dashboard" : "/get-started?role=business");
 }
 
 /** Turns Supabase's auth errors into copy that reads naturally in the form. */
@@ -439,5 +439,5 @@ function loginErrorMessage(message: string): string {
 export async function logout(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/get-started");
 }

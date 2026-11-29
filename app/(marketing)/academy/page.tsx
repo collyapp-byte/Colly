@@ -50,13 +50,13 @@ export default function AcademyPage() {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              href="/signup?role=agent"
+              href="/get-started?role=agent"
               className="rounded-lg bg-[#FF6600] px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#E65C00]"
             >
               Apply as an agent
             </Link>
             <Link
-              href="/agents/login"
+              href="/get-started?role=agent"
               className="rounded-lg border border-gray-300 bg-white px-6 py-3 text-center text-sm font-semibold text-gray-900 transition-colors hover:border-gray-400"
             >
               Agent sign in
@@ -190,7 +190,7 @@ export default function AcademyPage() {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              href="/signup?role=agent"
+              href="/get-started?role=agent"
               className="rounded-lg bg-[#FF6600] px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#E65C00]"
             >
               Apply as an agent

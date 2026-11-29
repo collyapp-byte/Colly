@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { getCurrentAgent } from "@/lib/agent-auth";
 import { getAgentBadges, hasAllBadges } from "@/lib/badges";
 
@@ -7,6 +8,7 @@ import { getAgentBadges, hasAllBadges } from "@/lib/badges";
  * course, plus whether all four badges are earned.
  */
 export async function GET(): Promise<Response> {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

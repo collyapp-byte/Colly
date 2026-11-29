@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { getCurrentAgent } from "@/lib/agent-auth";
 import { renderAgentCertificationBadgeSvg } from "@/lib/agent-certification-badge";
 import {
@@ -19,6 +20,7 @@ import {
  * gets a 403, so only certified agents can download the badge.
  */
 export async function GET() {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 import { createTransferRecipient, listBanks } from "@/lib/paystack";
@@ -14,6 +15,7 @@ function badRequest(message: string) {
 // GET /api/agents/bank-details
 // Return the list of Nigerian banks from Paystack.
 export async function GET() {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) return unauthorized();

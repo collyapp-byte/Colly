@@ -39,7 +39,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(
-    `${appUrl}/login?error=auth_callback_failed`,
-  );
+  return NextResponse.redirect(`${appUrl}/get-started`);
 }

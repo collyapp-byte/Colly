@@ -1,11 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { getStartedRoleHref, readGetStartedQuery } from "@/lib/get-started";
 import { completeBusinessOnboarding } from "@/lib/onboarding-actions";
 import { INITIAL_AUTH_STATE } from "@/lib/auth-form";
 
-export default function BusinessOnboardingPage() {
+function BusinessOnboardingInner() {
+  const query = readGetStartedQuery(useSearchParams());
   const [state, formAction, pending] = useActionState(
     completeBusinessOnboarding,
     INITIAL_AUTH_STATE,
@@ -24,6 +27,9 @@ export default function BusinessOnboardingPage() {
       </p>
 
       <form action={formAction} className="mt-7 space-y-4">
+        {query.industry && <input type="hidden" name="industry" value={query.industry} />}
+        {query.plan && <input type="hidden" name="plan" value={query.plan} />}
+        {query.ref && <input type="hidden" name="ref" value={query.ref} />}
         <Field label="Business name" name="businessName" placeholder="ABC Electronics" required />
         <Field label="Your name" name="ownerName" placeholder="Ada Obi" required />
         <Field
@@ -56,11 +62,19 @@ export default function BusinessOnboardingPage() {
 
       <p className="mt-5 text-center text-[12px] text-muted">
         Wrong role?{" "}
-        <Link href="/get-started/role" className="font-semibold text-main underline underline-offset-2">
+        <Link href={getStartedRoleHref(query)} className="font-semibold text-main underline underline-offset-2">
           Go back
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function BusinessOnboardingPage() {
+  return (
+    <Suspense fallback={<div className="h-72 rounded-[24px] border border-card-border bg-card-surface" />}>
+      <BusinessOnboardingInner />
+    </Suspense>
   );
 }
 

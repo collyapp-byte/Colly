@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 export function FounderAndCTA({
-  signupHref = "/signup?role=business",
+  signupHref = "/get-started?role=business",
 }: {
   /**
    * Where "Start Free" goes. Vertical landing pages (`/hotels`) pass their own

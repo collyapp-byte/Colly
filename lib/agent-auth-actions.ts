@@ -31,7 +31,7 @@ function readPassword(formData: FormData): string {
  * Mirrors `linkTenantToAuthUser` in `lib/auth-actions.ts`: rows are normally
  * claimed by the first sign-in through `loadAgent`, but that only adopts rows
  * that are still unclaimed. Returns whether an Agent row exists for the address
- * so the caller can send accounts without one to /agents/signup.
+  * so the caller can send accounts without one to /get-started?role=agent.
  */
 async function linkAgentToAuthUser(
   email: string,
@@ -43,7 +43,7 @@ async function linkAgentToAuthUser(
     if (!row) {
       console.warn(
         `[agent-login] Supabase user ${supabaseUserId} (${email}) is signed in but has no Agent row. ` +
-          "Sending the account to /agents/signup.",
+          "Sending the account to /get-started?role=agent.",
       );
       return false;
     }
@@ -102,7 +102,7 @@ export async function agentLogin(
     return { error: "Could not sign you in. Please try again.", notice: null };
   }
 
-  redirect(hasAgent ? "/agents/dashboard" : "/agents/signup");
+  redirect(hasAgent ? "/agents/dashboard" : "/get-started?role=agent");
 }
 
 /** Turns Supabase's auth errors into copy that reads naturally in the form. */
@@ -121,5 +121,5 @@ function agentLoginErrorMessage(message: string): string {
 export async function agentLogout(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login?role=agent");
+  redirect("/get-started?role=agent");
 }

@@ -1,9 +1,11 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 
 /** The signed-in agent's certificate, or null when they are not certified yet. */
 export async function GET() {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

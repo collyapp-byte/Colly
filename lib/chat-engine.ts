@@ -61,7 +61,7 @@ const TONE_INSTRUCTIONS: Record<Tone, string> = {
  * The hotel-receptionist persona.
  *
  * Appended by `buildSystemPrompt()` when `Business.industry === "HOTEL"`
- * (Settings → Industry, or `/signup?industry=hotel` from the `/hotels` landing
+ * (Settings → Industry, or `/get-started?industry=hotel` from the `/hotels` landing
  * page). A hotel does not sell stock, it sells nights: the generic booking
  * rules ask for one date and one time, which would record a three-night stay as
  * a one-hour slot, so the persona requires BOTH dates before booking and tells

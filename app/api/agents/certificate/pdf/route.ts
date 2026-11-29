@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { createElement } from "react";
 import QRCode from "qrcode";
 import { Font, renderToBuffer } from "@react-pdf/renderer";
@@ -17,6 +18,7 @@ function resolveOrigin(request: Request): string {
 
 /** Streams the signed-in agent's certificate as a downloadable PDF. */
 export async function GET(request: Request) {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

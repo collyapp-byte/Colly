@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { escapeHtml, sendEmail } from "@/lib/email";
 
@@ -68,6 +69,7 @@ async function sendReportEmail(
 // GET /api/reports/weekly
 // Cron-triggered weekly summary for every business with an active plan.
 export async function GET(request: Request) {
+  await connection();
   try {
     const cronSecret = process.env.CRON_SECRET;
     if (

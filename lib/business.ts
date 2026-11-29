@@ -57,7 +57,7 @@ export const INDUSTRY_LABELS: Record<Industry, string> = {
 };
 
 /**
- * Reads an industry out of a URL slug (`/signup?industry=hotel`).
+ * Reads an industry out of a URL slug (`/get-started?industry=hotel`).
  *
  * The signup links spell the industry in lower case, so "hotel" and "HOTEL"
  * both mean the same vertical; an unknown or missing slug returns null and the
@@ -77,7 +77,7 @@ export function industryFromSlug(value: unknown): Industry | null {
   return isIndustry(normalized) ? normalized : null;
 }
 
-/** The industry slug a signup link carries: `/signup?role=business&industry=hotel`. */
+/** The industry slug an onboarding link carries: `/get-started?role=business&industry=hotel`. */
 export function industrySlug(industry: Industry): string {
   return industry.toLowerCase();
 }

@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 import { hasAllBadges } from "@/lib/badges";
@@ -19,6 +20,7 @@ function toOptions(value: unknown): unknown[] {
 }
 
 export async function GET() {
+  await connection();
   try {
     const agent = await getCurrentAgent();
     if (!agent) {

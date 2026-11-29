@@ -10,29 +10,24 @@ import { isOwnerOnlyPath, STAFF_DENIED_REDIRECT, type TeamRole } from "@/lib/tea
 
 import { getSupabaseEnv, isMissingConfigError } from "./env";
 
-/** Routes that only signed-out visitors should see. */
+/** Legacy auth URLs: let their pages redirect into /get-started with the query intact. */
 const AUTH_PATHS = ["/login", "/signup"];
 
 /**
- * Agent sign-in / signup. Signed-out visitors may reach these; any other
- * `/agents/*` page sends them to the agent login page instead of the business
- * one, so the two audiences never cross.
+ * Legacy agent auth URLs. Signed-out visitors may reach these so their pages
+ * redirect to `/get-started?role=agent` without losing the query; any other
+ * `/agents/*` page sends them there through the proxy instead.
  */
 const AGENT_PUBLIC_PATHS = ["/agents/login", "/agents/signup"];
 
 /**
- * Auth routes a signed-in visitor is bounced away from -- but only when the
- * account actually has a tenant (see `userHasTenant`).
+ * Legacy sign-in URL a signed-in visitor with a tenant is bounced away from.
  *
- * `/signup` is deliberately absent. A Supabase account can be signed in without
- * a matching `User`/`Business` row, and `login` (lib/auth-actions.ts) sends
- * exactly those accounts to /signup to create their business.
- *
- * `/login` is blocked for accounts that *do* have a tenant, so a signed-in owner
- * lands on the dashboard. An account with no tenant must keep /login reachable:
- * bouncing it to `/` would loop forever (the dashboard throws "no business",
- * the login action redirects back to /signup, and /signup cannot sign out or
- * switch accounts), so those accounts are allowed on both /login and /signup.
+ * `/signup` and `/get-started` are deliberately absent. A Supabase account can
+ * be signed in without a matching `User`/`Business` row, and `login`
+ * (lib/auth-actions.ts) sends exactly those accounts to /get-started to finish
+ * onboarding. Signed-in owners may also open /get-started to enroll a second
+ * role from the workspace switcher, so it must never be blocked here.
  */
 const SIGNED_IN_BLOCKED_PATHS = ["/login"];
 
@@ -99,8 +94,8 @@ async function resolveTenantRole(authUser: {
  *     before the response is created, otherwise the refresh is lost.
  *  3. Do a cheap, optimistic redirect: signed-out visitors never reach a
  *     dashboard page, and signed-in users *with a tenant* are sent away from
- *     /login. Signed-in accounts without a tenant can reach both /login and
- *     /signup, so they can sign out or switch accounts instead of looping.
+ *     the legacy /login. Signed-in accounts may open /get-started to finish a
+ *     profile or enroll another role, so it is never bounced here.
  *  4. Keep invited STAFF out of the owner-only settings areas
  *     (`OWNER_ONLY_PATHS`: billing, AI line, team) by bouncing them to
  *     `/dashboard?denied=staff_restricted`, which the dashboard turns into a
@@ -179,8 +174,8 @@ export async function updateSession(request: NextRequest) {
 
       if (!isPublic && !isAgentPublic && !matchesPath(pathname, AUTH_PATHS)) {
         const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = isAgentArea ? "/agents/login" : "/login";
-        loginUrl.search = "";
+        loginUrl.pathname = "/get-started";
+        loginUrl.search = isAgentArea ? "?role=agent" : "";
         return NextResponse.redirect(loginUrl);
       }
     }

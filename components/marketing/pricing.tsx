@@ -24,7 +24,7 @@ export function Pricing({
   industry?: Industry;
 } = {}) {
   const industryParam = industry ? `&industry=${industrySlug(industry)}` : "";
-  const signupHref = `/signup?role=business${industryParam}`;
+  const signupHref = `/get-started?role=business${industryParam}`;
 
   const plans: PlanCard[] = [
     {

@@ -76,9 +76,9 @@ export function MarketingHeader() {
           
           <Link href="/academy" onClick={() => setMenuOpen(false)} className="text-base font-semibold text-[#FF6600]">Agent Program</Link>
           <hr className="border-gray-100" />
-          <Link href="/login" onClick={() => setMenuOpen(false)} className="text-base font-medium text-gray-600">Sign In</Link>
+          <Link href="/get-started" onClick={() => setMenuOpen(false)} className="text-base font-medium text-gray-600">Sign In</Link>
           <Link
-            href="/signup"
+            href="/get-started"
             onClick={() => setMenuOpen(false)}
             className="text-base font-medium text-gray-600 transition-colors hover:text-gray-900"
           >

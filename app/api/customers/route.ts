@@ -1,4 +1,5 @@
 export const instant = false;
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentBusinessId } from "@/lib/auth";
 import {
@@ -17,6 +18,7 @@ function unauthorized() {
 // with a conversation count and the timestamp of their latest message. The page
 // itself is then ranked by recent activity.
 export async function GET(request: Request) {
+  await connection();
   try {
     const businessId = await getCurrentBusinessId();
 

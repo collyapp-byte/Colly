@@ -375,7 +375,7 @@ async function main() {
   });
 
   // The demo owner account. The seed can't create a Supabase Auth user (no
-  // service-role key), so `supabaseUserId` stays null: signing up at /signup
+  // service-role key), so `supabaseUserId` stays null: signing up at /get-started
   // with this email links this tenant to the new auth user instead of creating
   // a second business.
   await prisma.user.create({

@@ -5,7 +5,7 @@ import { BadgeCheck, GraduationCap } from "lucide-react";
  * The agent's ID and certification status for the top bar.
  *
  * The agent is resolved by the layout (`requireAgent()`), which runs the session
- * read at the layout level so its redirect to /agents/login is not swallowed by
+ * read at the layout level so its redirect to /get-started?role=agent is not swallowed by
  * a Suspense boundary. This component is therefore purely presentational.
  */
 export function AgentBadge({ agent }: { agent: Agent }) {
