@@ -2,6 +2,10 @@ export const instant = false;
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
+import {
+  genuineReferredBusinessWhere,
+  leaderboardAgentWhere,
+} from "@/lib/agents-types";
 
 type LeaderboardEntry = {
   agentNumber: string;
@@ -25,13 +29,14 @@ export async function GET() {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
     const agents = await prisma.agent.findMany({
+      where: leaderboardAgentWhere(),
       select: {
         agentNumber: true,
         fullName: true,
         _count: {
           select: {
             referredBusinesses: {
-              where: { createdAt: { gte: monthStart } },
+              where: genuineReferredBusinessWhere(monthStart),
             },
           },
         },
@@ -55,6 +60,7 @@ export async function GET() {
           0,
         ),
       }))
+      .filter((entry) => entry.referrals > 0 || entry.totalCommission > 0)
       .sort(
         (a, b) =>
           b.referrals - a.referrals ||

@@ -1,6 +1,34 @@
 /** Response shapes shared between the agent API routes and their client pages. */
 
+import type { Prisma } from "@prisma/client";
 import type { CourseSlug } from "@/lib/course-badge-meta";
+
+export const DEMO_AGENT_EMAIL_DOMAIN = "@colly.test";
+
+export function isDemoAgentEmail(email: string): boolean {
+  return email.trim().toLowerCase().endsWith(DEMO_AGENT_EMAIL_DOMAIN);
+}
+
+export function genuineReferredBusinessWhere(
+  monthStart?: Date,
+): Prisma.BusinessWhereInput {
+  return {
+    ...(monthStart ? { createdAt: { gte: monthStart } } : {}),
+    users: {
+      some: {
+        supabaseUserId: { not: null },
+        email: { not: { endsWith: DEMO_AGENT_EMAIL_DOMAIN } },
+      },
+    },
+  };
+}
+
+export function leaderboardAgentWhere(): Prisma.AgentWhereInput {
+  return {
+    isDemo: false,
+    email: { not: { endsWith: DEMO_AGENT_EMAIL_DOMAIN } },
+  };
+}
 
 export type AgentReferral = {
   id: string;

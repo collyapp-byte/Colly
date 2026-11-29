@@ -5,6 +5,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  DEMO_AGENT_EMAIL_DOMAIN,
+  genuineReferredBusinessWhere,
+  isDemoAgentEmail,
+  leaderboardAgentWhere,
+} from "../lib/agents-types";
+import {
   getStartedAuthCallbackUrl,
   getStartedFormHref,
   getStartedHref,
@@ -301,6 +307,61 @@ test("sitewide footer and get-started cards expose support contact", () => {
     env,
     /^NEXT_PUBLIC_SUPPORT_WHATSAPP="" # falls back to NEXT_PUBLIC_SUPPORT_PHONE$/m,
   );
+});
+
+test("leaderboard counts only genuine referred signups and excludes demo agents", () => {
+  const monthStart = new Date("2026-11-01T00:00:00.000Z");
+  const signedUpOwner = {
+    supabaseUserId: { not: null },
+    email: { not: { endsWith: "@colly.test" } },
+  };
+
+  assert.equal(DEMO_AGENT_EMAIL_DOMAIN, "@colly.test");
+  assert.equal(isDemoAgentEmail("Aisha.Bello@Colly.Test"), true);
+  assert.equal(isDemoAgentEmail("agent@example.com"), false);
+  assert.deepEqual(genuineReferredBusinessWhere(monthStart), {
+    createdAt: { gte: monthStart },
+    users: { some: signedUpOwner },
+  });
+  assert.deepEqual(genuineReferredBusinessWhere(), {
+    users: { some: signedUpOwner },
+  });
+  assert.deepEqual(leaderboardAgentWhere(), {
+    isDemo: false,
+    email: { not: { endsWith: "@colly.test" } },
+  });
+
+  const route = source("app/api/agents/leaderboard/route.ts");
+  assert.match(route, /where: leaderboardAgentWhere\(\)/);
+  assert.match(route, /where: genuineReferredBusinessWhere\(monthStart\)/);
+  assert.match(
+    route,
+    /\.filter\(\(entry\) => entry\.referrals > 0 \|\| entry\.totalCommission > 0\)/,
+  );
+
+  for (const path of [
+    "app/api/agents/me/route.ts",
+    "app/api/agents/referrals/route.ts",
+  ]) {
+    assert.match(source(path), /\.\.\.genuineReferredBusinessWhere\(\)/);
+  }
+
+  assert.match(
+    source("prisma/schema.prisma"),
+    /isDemo\s+Boolean\s+@default\(false\)/,
+  );
+  const migration = source(
+    "prisma/migrations/20261129000000_add_agent_is_demo/migration.sql",
+  );
+  assert.match(
+    migration,
+    /ADD COLUMN IF NOT EXISTS "isDemo" BOOLEAN NOT NULL DEFAULT false/,
+  );
+  assert.match(migration, /WHERE "email" LIKE '%@colly\.test'/);
+
+  const seed = source("prisma/seed.cjs");
+  assert.match(seed, /isDemo: true/);
+  assert.match(seed, /data: \{ isDemo: true \}/);
 });
 
 test("get-started is reachable anonymously but stays out of search results", () => {

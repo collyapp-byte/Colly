@@ -2,6 +2,7 @@ export const instant = false;
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
+import { genuineReferredBusinessWhere } from "@/lib/agents-types";
 
 /**
  * Dashboard summary for the signed-in agent: training progress, certification
@@ -21,7 +22,10 @@ export async function GET() {
       }),
       prisma.agentLessonProgress.count({ where: { agentId: agent.id } }),
       prisma.business.findMany({
-        where: { referredByAgentId: agent.id },
+        where: {
+          referredByAgentId: agent.id,
+          ...genuineReferredBusinessWhere(),
+        },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,

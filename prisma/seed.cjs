@@ -11,8 +11,8 @@
 // Real accounts (a `User` row linked to a Supabase Auth user) are preserved:
 // they are captured before the wipe and re-linked to a "Personal" business.
 // Agent rows are never wiped either: three demo agents are ensured for the
-// /find-an-agent directory, and an agent that already exists is left
-// as-is.
+// /find-an-agent directory, marked isDemo so they stay out of the leaderboard,
+// and an existing demo row is re-marked when re-seeded.
 
 require("dotenv").config();
 
@@ -307,7 +307,7 @@ const FAQS = [
 // `Agent` rows are created here: agents sign up themselves.
 // The three demo agents shown by the /find-an-agent directory. Agent rows are
 // never wiped (a real agent may hold course progress), so they are looked up by
-// email and only created when missing -- an existing agent is left as-is.
+// email and only created when missing -- an existing demo row is re-marked.
 const DEMO_AGENTS = [
   {
     email: "chidi.okeke@colly.test",
@@ -328,6 +328,8 @@ const DEMO_AGENTS = [
     state: "Rivers",
   },
 ];
+
+const DEMO_AGENT_EMAIL_DOMAIN = "@colly.test";
 
 async function main() {
   const now = Date.now();
@@ -655,7 +657,7 @@ async function main() {
   });
 
   // The demo agents for the /find-an-agent directory. Certified so they show
-  // up in the directory; existing rows (real or demo) are left untouched.
+  // up in the directory; existing demo rows are re-marked isDemo on re-seed.
   // Numbers come from the same scan the signup flow uses (lib/agent-id.ts),
   // taking the lowest unused one, so a real agent already holding "AG-0001"
   // cannot collide.
@@ -668,9 +670,20 @@ async function main() {
   for (const demo of DEMO_AGENTS) {
     const existing = await prisma.agent.findUnique({
       where: { email: demo.email },
-      select: { id: true },
+      select: { id: true, isDemo: true },
     });
-    if (existing) continue;
+    if (existing) {
+      if (
+        !existing.isDemo &&
+        demo.email.toLowerCase().endsWith(DEMO_AGENT_EMAIL_DOMAIN)
+      ) {
+        await prisma.agent.update({
+          where: { id: existing.id },
+          data: { isDemo: true },
+        });
+      }
+      continue;
+    }
 
     let sequence = 1;
     let agentNumber = `AG-${String(sequence).padStart(4, "0")}`;
@@ -684,6 +697,7 @@ async function main() {
       data: {
         agentNumber,
         email: demo.email,
+        isDemo: true,
         fullName: demo.fullName,
         phone: demo.phone,
         state: demo.state,

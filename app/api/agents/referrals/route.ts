@@ -2,6 +2,7 @@ export const instant = false;
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
+import { genuineReferredBusinessWhere } from "@/lib/agents-types";
 
 /** Businesses that signed up with this agent's ID. */
 export async function GET() {
@@ -13,7 +14,10 @@ export async function GET() {
     }
 
     const businesses = await prisma.business.findMany({
-      where: { referredByAgentId: agent.id },
+      where: {
+        referredByAgentId: agent.id,
+        ...genuineReferredBusinessWhere(),
+      },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,

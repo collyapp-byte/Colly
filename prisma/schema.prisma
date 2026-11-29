@@ -561,6 +561,7 @@ model Agent {
   agentNumber    String    @unique
   supabaseUserId String?   @unique
   email          String    @unique
+  isDemo         Boolean   @default(false)
   fullName       String
   phone          String?
   /// Nigerian state the agent operates in.
