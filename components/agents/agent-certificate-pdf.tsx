@@ -26,7 +26,8 @@ import {
  *   PNG produced by `scripts/convert-logo.cjs`; the disc degrades gracefully
  *   when no logo is available.
  * - No custom font files ship with the repo, so text falls back to the
- *   built-in Helvetica/Helvetica-Bold.
+ *   locally registered Inter/Inter-Bold (public/fonts), with Helvetica as a
+ *   last-resort fallback if registration fails.
  * - Only the ribbon tail uses an `<Svg>`; everything else is `<View>`/`<Text>`.
  */
 
@@ -72,7 +73,7 @@ const RIBBON_HEIGHT = 142;
 const styles = StyleSheet.create({
   page: {
     backgroundColor: CREAM,
-    fontFamily: "Helvetica",
+    fontFamily: "Inter",
     // The 10mm padding leaves the cream border visible around the card.
     padding: "10mm",
   },
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
   logo: { width: 22, height: 22 },
   ribbonWordmark: {
     fontSize: 8,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Inter-Bold",
     color: CARD,
     letterSpacing: 2,
     marginTop: 6,
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 36,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Inter-Bold",
     color: ORANGE,
   },
   subtitle: {
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 24,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Inter-Bold",
     color: INK,
     marginTop: 6,
   },
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
   },
   signatureName: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Inter-Bold",
     color: INK,
   },
   signatureRole: {

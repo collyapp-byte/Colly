@@ -8,7 +8,7 @@ import {
   type TouchEvent,
 } from "react";
 import Link from "next/link";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Inbox, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/conversations/status-badge";
 import { AiPausedBanner } from "@/components/dashboard/ai-paused-banner";
@@ -54,6 +54,9 @@ export default function ConversationsPage() {
   const [hasLoadError, setHasLoadError] = useState(false);
   const [dismissedBanner, setDismissedBanner] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [openOnly, setOpenOnly] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -145,80 +148,176 @@ export default function ConversationsPage() {
     }
   }
 
+  const filtered = (conversations ?? []).filter((conversation) => {
+    const matchesSearch = search
+      ? `${conversation.customer.name} ${conversation.customer.phone}`
+          .toLowerCase()
+          .includes(search.toLowerCase())
+      : true;
+    const matchesOpen = openOnly ? conversation.status === "OPEN" : true;
+    return matchesSearch && matchesOpen;
+  });
+
   return (
-    <div className="mx-auto w-full max-w-3xl">
-      <div className="mb-6">
-        <h1 className="font-display text-2xl text-main sm:text-3xl">
-          Conversations
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Every chat your assistant has handled. Jump in anytime.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
+        {/* Left list */}
+        <section className="flex min-h-[560px] flex-col rounded-[20px] border border-card-border bg-card-surface shadow-card">
+          <div className="border-b border-card-border p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h1 className="text-[16px] font-semibold tracking-tight text-main">
+                  Inbox
+                </h1>
+                <p className="text-[11.5px] text-muted">Customer conversations</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSearchOpen((value) => !value)}
+                aria-label="Search conversations"
+                aria-pressed={searchOpen}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-card-border text-muted transition-all duration-250 hover:bg-surface-muted hover:text-main active:scale-[0.94]"
+              >
+                <Search className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+            {searchOpen && (
+              <input
+                autoFocus
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search by name or phone"
+                className="mt-3 w-full rounded-xl border border-card-border bg-input px-3 py-2 text-[12.5px] text-main outline-none placeholder:text-hint focus:border-button-ink"
+              />
+            )}
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#9a9a95]" aria-hidden />
+                offline
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpenOnly((value) => !value)}
+                aria-pressed={openOnly}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-250 active:scale-[0.97] ${
+                  openOnly
+                    ? "bg-button-ink text-white"
+                    : "bg-pill-active text-muted hover:text-main"
+                }`}
+              >
+                Open
+              </button>
+            </div>
+          </div>
 
-      {showBanner && bannerReason && (
-        <AiPausedBanner
-          reason={bannerReason}
-          onDismiss={() => setDismissedBanner(true)}
-        />
-      )}
+          {showBanner && bannerReason && (
+            <div className="px-3 pt-3">
+              <AiPausedBanner
+                reason={bannerReason}
+                onDismiss={() => setDismissedBanner(true)}
+              />
+            </div>
+          )}
 
-      {hasLoadError && (
-        <div className="mb-4 flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/5 p-4 text-sm text-warning">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <p>
-            Some conversations couldn&apos;t be loaded. Refresh to try again.
-          </p>
-        </div>
-      )}
+          {hasLoadError && (
+            <div className="m-3 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/5 p-3 text-[12px] text-warning">
+              <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <p>Some conversations couldn&apos;t be loaded. Refresh to try again.</p>
+            </div>
+          )}
 
-      {loading && (
-        <div className="surface-card overflow-hidden">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="flex items-start gap-3 border-b border-card-border px-4 py-4 last:border-b-0 sm:px-6"
-            >
-              <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-surface-muted" />
-              <div className="flex-1 space-y-2 py-1">
-                <div className="h-3.5 w-32 animate-pulse rounded bg-surface-muted" />
-                <div className="h-3 w-full max-w-sm animate-pulse rounded bg-surface-muted" />
+          {error && (
+            <div className="m-3 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/5 p-3 text-[12px] text-danger">
+              <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <div>
+                <p className="font-medium">Could not load conversations</p>
+                <p className="text-danger/80">{error}</p>
               </div>
             </div>
-          ))}
-        </div>
-      )}
+          )}
 
-      {error && (
-        <div className="flex items-start gap-3 rounded-lg border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <div>
-            <p className="font-medium">Could not load conversations</p>
-            <p className="text-danger/80">{error}</p>
+          <div className="flex-1 overflow-y-auto">
+            {loading && (
+              <div>
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-3 border-b border-card-border px-4 py-4 last:border-b-0"
+                  >
+                    <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-surface-muted" />
+                    <div className="flex-1 space-y-2 py-1">
+                      <div className="h-3 w-32 animate-pulse rounded bg-surface-muted" />
+                      <div className="h-3 w-full max-w-[160px] animate-pulse rounded bg-surface-muted" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {conversations && filtered.length === 0 && (
+              <div className="flex h-full min-h-[260px] flex-col items-center justify-center px-6 text-center">
+                <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted">
+                  <Inbox className="h-5 w-5" aria-hidden />
+                </span>
+                <p className="text-[13px] font-medium text-main">
+                  No conversations here yet.
+                </p>
+                <p className="mt-1 max-w-[220px] text-[11.5px] text-muted">
+                  {EMPTY_STATE_TEXT}
+                </p>
+              </div>
+            )}
+
+            {conversations && filtered.length > 0 && (
+              <ul>
+                {filtered.map((conversation) => (
+                  <SwipeableRow
+                    key={conversation.id}
+                    conversation={conversation}
+                    deleting={deletingId === conversation.id}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </ul>
+            )}
           </div>
-        </div>
-      )}
 
-      {conversations && conversations.length === 0 && (
-        <div className="rounded-xl border border-dashed border-card-ring bg-surface-muted/40 p-10 text-center">
-          <p className="mx-auto max-w-md text-sm text-muted">
-            {EMPTY_STATE_TEXT}
+          <div className="flex items-center justify-between border-t border-card-border px-4 py-3 text-[11.5px] text-muted">
+            <span>Page 1 of 1</span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled
+                aria-label="Previous page"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-card-border text-hint disabled:opacity-50"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                disabled
+                aria-label="Next page"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-card-border text-hint disabled:opacity-50"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Right thread panel */}
+        <section className="hidden min-h-[560px] flex-col items-center justify-center rounded-[20px] border border-card-border bg-card-surface p-8 text-center shadow-card lg:flex">
+          <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#c7c7c7] text-white dark:bg-[#3a3a36]">
+            <MessageCircle className="h-8 w-8" aria-hidden />
+          </span>
+          <p className="text-[14px] font-medium text-main">
+            Choose a conversation to read and reply.
           </p>
-        </div>
-      )}
-
-      {conversations && conversations.length > 0 && (
-        <ul className="surface-card overflow-hidden">
-          {conversations.map((conversation) => (
-            <SwipeableRow
-              key={conversation.id}
-              conversation={conversation}
-              deleting={deletingId === conversation.id}
-              onDelete={handleDelete}
-            />
-          ))}
-        </ul>
-      )}
+          <p className="mt-1 max-w-[280px] text-[12px] text-muted">
+            Threads stay in one place, with AI replies and human handoffs side by side.
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

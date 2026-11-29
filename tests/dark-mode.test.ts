@@ -35,13 +35,10 @@ test("light and dark values exist for every dashboard surface token", () => {
   const lightBlock = /:root\s*\{([\s\S]*?)\}/.exec(sheet);
   assert.ok(lightBlock, "app/globals.css lost its :root block");
 
-  const darkBlock =
-    /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([\s\S]*?)\}\s*\}/.exec(
-      sheet,
-    );
+  const darkBlock = /html\.dark\s*\{([\s\S]*?)\}/.exec(sheet);
   assert.ok(
     darkBlock,
-    "the dashboard tokens must be re-declared inside `prefers-color-scheme: dark`",
+    "the dashboard tokens must be re-declared inside `html.dark` (opt-in, no OS sync)",
   );
 
   for (const token of SURFACE_TOKENS) {
@@ -158,13 +155,10 @@ test("the card surface system keeps a light and dark elevation ladder", () => {
   const lightBlock = /:root\s*\{([\s\S]*?)\}/.exec(sheet);
   assert.ok(lightBlock, "app/globals.css lost its :root block");
 
-  const darkBlock =
-    /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([\s\S]*?)\}\s*\}/.exec(
-      sheet,
-    );
+  const darkBlock = /html\.dark\s*\{([\s\S]*?)\}/.exec(sheet);
   assert.ok(
     darkBlock,
-    "the elevation ladder must be re-declared inside `prefers-color-scheme: dark`",
+    "the elevation ladder must be re-declared inside `html.dark` (opt-in, no OS sync)",
   );
 
   // The depth is a ladder, not one hard drop shadow: rest, hover and pressed.

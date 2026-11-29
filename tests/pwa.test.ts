@@ -132,14 +132,15 @@ test("the root layout links the manifest and themes the browser chrome", () => {
   // Next 14 moved themeColor into the viewport export; leaving it in metadata
   // emits a deprecation warning and no meta tag.
   assert.match(layout, /export const viewport: Viewport = \{/);
-  assert.match(layout, /themeColor: "#ff6600"/);
+  assert.match(layout, /themeColor: "#f6f6f4"/);
 
-  // The dashboard tokens flip under `prefers-color-scheme: dark`, so the native
-  // controls and the installed app's chrome must be allowed to flip with them.
+  // Appearance is opt-in: the app is light by default and only adds the
+  // `dark` class from the saved choice, never from the OS. The browser chrome
+  // therefore advertises the light palette only.
   assert.match(
     layout,
-    /colorScheme: "light dark"/,
-    "a light-only colorScheme contradicts the dark tokens in globals.css",
+    /colorScheme: "light"/,
+    "the viewport must stay light-first; dark is a manual class",
   );
 });
 

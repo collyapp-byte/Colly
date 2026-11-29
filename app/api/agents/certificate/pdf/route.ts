@@ -1,7 +1,8 @@
 export const instant = false;
 import { createElement } from "react";
 import QRCode from "qrcode";
-import { renderToBuffer } from "@react-pdf/renderer";
+import { Font, renderToBuffer } from "@react-pdf/renderer";
+import path from "node:path";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 import { collyLogoDataUri } from "@/lib/badge-assets";
@@ -32,6 +33,26 @@ export async function GET(request: Request) {
         { error: "You are not certified yet." },
         { status: 404 },
       );
+    }
+
+    // Register the local Inter files so the PDF never depends on the host
+    // having Helvetica installed. Registration is idempotent per process.
+    try {
+      Font.register({
+        family: "Inter",
+        fonts: [
+          { src: path.join(process.cwd(), "public", "fonts", "inter-400.woff"), fontWeight: 400 },
+          { src: path.join(process.cwd(), "public", "fonts", "inter-600.woff"), fontWeight: 600 },
+        ],
+      });
+      Font.register({
+        family: "Inter-Bold",
+        fonts: [
+          { src: path.join(process.cwd(), "public", "fonts", "inter-600.woff"), fontWeight: 600 },
+        ],
+      });
+    } catch (fontError) {
+      console.warn("[certificate/pdf] could not register Inter:", fontError);
     }
 
     const verifyUrl = `${resolveOrigin(request)}/verify/${agent.agentNumber}`;

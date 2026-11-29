@@ -10,6 +10,9 @@ const TITLES: Record<string, string> = {
   training: "Training",
   certificate: "Certificate",
   referrals: "Referrals",
+  wallet: "Wallet",
+  certified: "Certified",
+  "final-exam": "Final exam",
 };
 
 type AgentShellProps = {
@@ -23,6 +26,7 @@ type AgentShellProps = {
  */
 export function AgentShell({ agentBadge, children }: AgentShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
@@ -112,12 +116,27 @@ export function AgentShell({ agentBadge, children }: AgentShellProps) {
 
       <div className="flex min-h-screen md:h-screen md:overflow-hidden">
         {/* Desktop sidebar */}
-        <aside className="hidden w-64 shrink-0 flex-col md:flex">
-          <AgentSidebar />
+        <aside
+          className={`hidden shrink-0 flex-col transition-[width] duration-250 md:flex ${
+            sidebarCollapsed ? "md:w-[76px]" : "md:w-64"
+          }`}
+        >
+          <AgentSidebar
+            collapsed={sidebarCollapsed}
+            onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
+          />
         </aside>
 
         {/* Right column */}
         <div className="flex min-w-0 flex-1 flex-col px-0 md:px-4 md:pt-4 md:pb-4 md:min-h-0">
+          {/* Trial / status strip */}
+          <div className="mx-3 mt-3 flex items-center justify-center gap-1 rounded-full bg-strip px-4 py-2 text-center text-[11.5px] font-medium text-muted sm:text-[12px] md:mx-0">
+            <span>Try Startup for three days. No card needed.</span>
+            <span className="font-semibold text-main underline underline-offset-2">
+              Start Free Trial
+            </span>
+          </div>
+
           {/* Top bar - on the page background, no card */}
           <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-background">
             <div className="flex items-center gap-3 px-3 md:px-0">

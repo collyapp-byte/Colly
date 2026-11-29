@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { UmamiTracker } from "@/components/analytics/umami-tracker";
@@ -19,6 +19,7 @@ import {
   SITE_URL,
 } from "@/lib/site";
 import { Toaster } from "sonner";
+import { ThemeCircleTransition } from "@/components/theme/theme-circle-transition";
 
 /**
  * `display: "optional"` instead of `"swap"`.
@@ -34,10 +35,14 @@ import { Toaster } from "sonner";
  * `next/font`, it is warm on repeat visits, which is where the brand face
  * should show up anyway.
  */
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: [
+    { path: "./fonts/inter-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/inter-latin-600.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-inter",
   display: "optional",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 /**
@@ -155,8 +160,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   userScalable: true,
-  themeColor: "#ff6600",
-  colorScheme: "light dark",
+  themeColor: "#f6f6f4",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -180,8 +185,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   return (
-    <html lang="en-NG" className={`h-full scroll-smooth ${inter.variable}`}>
+    <html lang="en-NG" className={`h-full ${inter.variable}`} suppressHydrationWarning>
       <head>
+        {/* Theme bootstrap. Dark appearance is opt-in only; this reads the
+            saved choice before hydration so there is no light flash, and it
+            never consults the OS colour scheme. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('colly-theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}`,
+          }}
+        />
         {/* iOS keys standalone mode off the Apple-prefixed tag. `appleWebApp`
             in the metadata above makes Next emit the standard
             `mobile-web-app-capable`; this keeps older Safari versions working
@@ -199,7 +212,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Script>
         )}
       </head>
-      <body className="min-h-full bg-background font-sans text-gray-900 antialiased">
+      <body className="min-h-full bg-background font-sans text-main antialiased">
         {/* Publisher + site identity, referenced by @id from every page's
             JSON-LD, so crawlers resolve one "Colly Nigeria" entity. */}
         <JsonLd data={organizationJsonLd()} />
@@ -229,7 +242,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             fade, so it would cover the marketing hero's LCP element and delay
             first paint by ~0.7 s on every landing. It now lives in the
             dashboard layout only (app/(dashboard)/layout.tsx). */}
-        {children}
+        <ThemeCircleTransition>
+          {children}
+        </ThemeCircleTransition>
         <Toaster
           position="bottom-right"
           richColors

@@ -6,9 +6,7 @@ import {
   LayoutGrid,
   MessageSquare,
   Settings,
-  ShoppingCart,
-  Package,
-  Cable,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { isActiveNavPath } from "@/lib/nav";
@@ -20,12 +18,10 @@ type MobileTab = {
 };
 
 const TABS: MobileTab[] = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
+  { label: "Overview", href: "/dashboard", icon: LayoutGrid },
   { label: "Inbox", href: "/conversations", icon: MessageSquare },
-  { label: "Sales & Invoices", href: "/sales", icon: ShoppingCart },
-  { label: "Business", href: "/business", icon: Package },
-  { label: "Channels", href: "/channels", icon: Cable },
-  { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Contacts", href: "/customers", icon: Users },
+  { label: "Workspace", href: "/settings", icon: Settings },
 ];
 
 /* One timing for the whole bar: the same 250ms clock the desktop rail and the

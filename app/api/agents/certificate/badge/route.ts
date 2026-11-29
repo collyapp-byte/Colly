@@ -5,6 +5,11 @@ import {
   certificationBadgeHeaders,
   collyLogoDataUri,
 } from "@/lib/badge-assets";
+import {
+  badgeFontFaceCss,
+  badgeFontFiles,
+  ensureBadgeFontconfig,
+} from "@/lib/badge-fonts";
 
 /**
  * Downloads the signed-in agent's "Certified Agent" badge as a 500x500 PNG for
@@ -27,13 +32,15 @@ export async function GET() {
     }
 
     const logoSrc = await collyLogoDataUri();
+    const fontCss = await badgeFontFaceCss();
     const svg = renderAgentCertificationBadgeSvg({
       fullName: agent.fullName,
       year: new Date().getFullYear(),
       logoSrc,
+      fontCss,
     });
 
-    const png = await svgToPng(svg);
+    const png = await svgToPng(svg, badgeFontFiles());
     if (!png) {
       return Response.json(
         { error: "PNG generation is unavailable on this deployment." },
@@ -57,26 +64,38 @@ export async function GET() {
  * Rasterises the badge SVG to a 500x500 PNG. Tries `sharp` and falls back to
  * `@resvg/resvg-js`; returns null when neither can be used.
  */
-async function svgToPng(svg: string): Promise<Buffer | null> {
+async function svgToPng(
+  svg: string,
+  fontFiles: string[],
+): Promise<Buffer | null> {
   try {
-    const sharp = (await import("sharp")).default;
-    return await sharp(Buffer.from(svg)).resize(500, 500).png().toBuffer();
+    // resvg takes the font files explicitly, so it never depends on the host's
+    // fontconfig and cannot fall back to tofu boxes.
+    const spec = ["@resvg", "resvg-js"].join("/");
+    const { Resvg } = await import(spec);
+    const resvg = new Resvg(svg, {
+      fitTo: { mode: "width", value: 500 },
+      font: {
+        fontFiles,
+        loadSystemFonts: false,
+        defaultFontFamily: "Inter",
+      },
+    });
+    return Buffer.from(resvg.render().asPng());
   } catch (error) {
     console.warn(
-      "[certificate/badge] sharp unavailable, trying @resvg/resvg-js:",
+      "[certificate/badge] @resvg/resvg-js unavailable, trying sharp:",
       error instanceof Error ? error.message : error,
     );
   }
 
   try {
-    // Built at runtime so the bundler treats resvg as an optional dependency.
-    const spec = ["@resvg", "resvg-js"].join("/");
-    const { Resvg } = await import(spec);
-    const resvg = new Resvg(svg, { fitTo: { mode: "width", value: 500 } });
-    return Buffer.from(resvg.render().asPng());
+    await ensureBadgeFontconfig();
+    const sharp = (await import("sharp")).default;
+    return await sharp(Buffer.from(svg)).resize(500, 500).png().toBuffer();
   } catch (error) {
     console.warn(
-      "[certificate/badge] @resvg/resvg-js unavailable:",
+      "[certificate/badge] sharp unavailable:",
       error instanceof Error ? error.message : error,
     );
   }

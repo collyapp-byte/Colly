@@ -4,6 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentAgent } from "@/lib/agent-auth";
 import { isCourseSlug } from "@/lib/course-badge-meta";
 import { badgeDownloadHeaders, badgeSvgPath } from "@/lib/badge-assets";
+import {
+  badgeFontFaceCss,
+  badgeFontFiles,
+  embedBadgeFonts,
+  ensureBadgeFontconfig,
+} from "@/lib/badge-fonts";
 
 /**
  * Downloads an earned course badge as a 500x500 PNG.
@@ -38,8 +44,12 @@ export async function GET(
       );
     }
 
-    const svg = await readFile(badgeSvgPath(courseSlug));
-    const png = await svgToPng(svg);
+    const rawSvg = await readFile(badgeSvgPath(courseSlug));
+    const svg = Buffer.from(
+      embedBadgeFonts(rawSvg.toString("utf8"), await badgeFontFaceCss()),
+      "utf8",
+    );
+    const png = await svgToPng(svg, badgeFontFiles());
 
     if (!png) {
       // Neither rasteriser is available; report it so the client can fall back
@@ -70,27 +80,40 @@ export async function GET(
  * transitive dependency of Next) and falls back to `@resvg/resvg-js`. Returns
  * null when neither module can be loaded/used, so the caller can report it.
  */
-async function svgToPng(svg: Buffer): Promise<Buffer | null> {
+async function svgToPng(
+  svg: Buffer,
+  fontFiles: string[],
+): Promise<Buffer | null> {
   try {
-    const sharp = (await import("sharp")).default;
-    return await sharp(svg).resize(500, 500).png().toBuffer();
+    // Built at runtime so the bundler treats this as an optional dynamic
+    // import instead of trying to resolve a package that may not exist. The
+    // explicit font files are what keep the badge text readable on a host
+    // without Helvetica.
+    const spec = ["@resvg", "resvg-js"].join("/");
+    const { Resvg } = await import(spec);
+    const resvg = new Resvg(svg, {
+      fitTo: { mode: "width", value: 500 },
+      font: {
+        fontFiles,
+        loadSystemFonts: false,
+        defaultFontFamily: "Inter",
+      },
+    });
+    return Buffer.from(resvg.render().asPng());
   } catch (error) {
     console.warn(
-      "[badges/png] sharp unavailable, trying @resvg/resvg-js:",
+      "[badges/png] @resvg/resvg-js unavailable, trying sharp:",
       error instanceof Error ? error.message : error,
     );
   }
 
   try {
-    // Build the specifier at runtime so the bundler treats this as an optional
-    // dynamic import instead of trying to resolve a package that may not exist.
-    const spec = ["@resvg", "resvg-js"].join("/");
-    const { Resvg } = await import(spec);
-    const resvg = new Resvg(svg, { fitTo: { mode: "width", value: 500 } });
-    return Buffer.from(resvg.render().asPng());
+    await ensureBadgeFontconfig();
+    const sharp = (await import("sharp")).default;
+    return await sharp(svg).resize(500, 500).png().toBuffer();
   } catch (error) {
     console.warn(
-      "[badges/png] @resvg/resvg-js unavailable:",
+      "[badges/png] sharp unavailable:",
       error instanceof Error ? error.message : error,
     );
   }

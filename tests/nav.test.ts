@@ -44,21 +44,23 @@ test("/settings is exact-only, because its children own rows of their own", () =
   assert.equal(isActiveNavPath("/settings/team/abc", "/settings/team"), true);
 });
 
-test("the rail, the tab bar and the eyebrow say Dashboard and Business", () => {
+test("the rail and tab bar use the calm Overview / Inbox / Contacts nav", () => {
   const sidebar = source("components/dashboard/sidebar.tsx");
   const mobile = source("components/dashboard/mobile-nav.tsx");
   const page = source("app/(dashboard)/dashboard/page.tsx");
 
-  assert.match(sidebar, /\{ label: "Dashboard", href: "\/dashboard"/);
-  assert.match(sidebar, /\{ label: "Business", href: "\/business"/);
-  assert.doesNotMatch(sidebar, /label: "Overview"/);
+  assert.match(sidebar, /\{ label: "Overview", href: "\/dashboard"/);
+  assert.match(sidebar, /\{ label: "Inbox", href: "\/conversations"/);
+  assert.match(sidebar, /\{ label: "Contacts", href: "\/customers"/);
+  assert.match(sidebar, /Workspace/);
   assert.doesNotMatch(sidebar, /label: "Sell"/);
 
-  assert.match(mobile, /label: "Dashboard"/);
+  assert.match(mobile, /label: "Overview"/);
+  assert.match(mobile, /label: "Inbox"/);
   assert.doesNotMatch(mobile, /label: "Sell"/);
 
-  assert.match(page, />\s*Dashboard\s*</);
-  assert.doesNotMatch(page, />\s*Overview\s*</);
+  assert.match(page, />\s*Overview\s*</);
+  assert.match(page, /Hello, /);
 });
 
 test("sidebar renders a flat permanent link list without collapsible accordions", () => {
@@ -121,8 +123,8 @@ test("navigation chrome is built from semantic tokens, not hardcoded colours", (
   }
 
   for (const token of [
-    "bg-colly-tint",
-    "text-colly",
+    "bg-pill-active",
+    "text-main",
     "bg-card-surface",
     "border-card-border",
   ]) {

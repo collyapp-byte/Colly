@@ -105,10 +105,10 @@ const AUTHORED_COURSES = [
         durationMin: 5,
         bodyMarkdown: `Every business in Nigeria uses WhatsApp. But Colly does not start there.
 
-Why? Meta's official WhatsApp API needs a **CAC certificate** and a manual review. If we waited for every shop to register a company, we would never launch.
+Meta's business messaging review and the paperwork around an official line take time. If we waited for every shop to finish that process, we would never launch.
 
 Instead, Colly runs on the channels that work **instantly, with zero CAC**:
-1. **Telegram:** No SIM card, no message fees. The owner creates a bot with @BotFather in 30 seconds and pastes the token into Colly.
+1. **Telegram:** No SIM card, no message fees. The owner creates a bot with @BotFather in 30 seconds and pastes the token into Workspace → Channels.
 2. **Web Chat:** Colly gives the owner an embed snippet. They paste it on their website (or print the in-store QR) and visitors can chat with the AI.
 3. **Discord:** For communities and tech-savvy businesses. Paste the bot token and the AI answers server members.
 
@@ -116,7 +116,7 @@ Instead, Colly runs on the channels that work **instantly, with zero CAC**:
 You can onboard a business in 5 minutes. No waiting, no Meta approval, no CAC.
 You set up the Telegram bot, paste the token, and the AI is live.
 
-**WhatsApp:** it is available through a **manual onboarding waitlist**. The owner joins the waitlist from Settings > AI Line and Colly's team switches it on. Never promise a switch-on date.`,
+**WhatsApp:** it is available through a **manual onboarding waitlist**. The owner joins from Workspace → Channels and Colly's team handles the line. Never promise a switch-on date.`,
       },
       {
         slug: "what-colly-does",
@@ -209,7 +209,7 @@ When you meet a business owner, do not talk about AI. Talk about money. Ask: "Ho
         durationMin: 6,
         bodyMarkdown: `This lesson is a tour. You will not use every feature in every sale. But you must know what exists.
 
-**The Dashboard**
+**Overview**
 
 This is where the owner lives. Every feature below is one click away.
 
@@ -237,7 +237,7 @@ Common questions with prepared answers:
 
 When a customer asks something on the FAQ list, Colly answers instantly.
 
-**Conversations**
+**Inbox** (Conversations)
 
 Every chat. Every customer. In one place.
 
@@ -266,27 +266,29 @@ Auto-created from conversations. Name, phone, notes. Every customer the business
 
 **CRM & Sales Pipeline**
 
-Every customer is tracked. The owner can move customers from 'Inquiry' to 'Negotiating' to 'Paid'. The AI also asks for payment details automatically if the owner sets up their 'Payment Instructions' in Settings.
+Every customer is tracked. The owner can move customers from 'Inquiry' to 'Negotiating' to 'Paid'. The AI also asks for payment details automatically if the owner sets up their 'Payment Instructions' in the Workspace drawer.
 
 **Do this now:**
 
-Log into your own Colly account. Click every menu item in the sidebar. Spend 10 minutes in the dashboard. You cannot explain what you have not seen.`,
+Log into your own Colly account. Click every item in the sidebar — Overview, Inbox, Contacts, Channels, Sales & invoices, Products and Bookings — then open the Workspace drawer. Spend 10 minutes in the light-first UI. You cannot explain what you have not seen.`,
       },
       {
         slug: "what-colly-costs",
         title: "What Colly Costs",
         order: 4,
         durationMin: 5,
-        bodyMarkdown: `**Unified Pricing (No more Telegram vs WhatsApp split)**
+        bodyMarkdown: `**One plan set, one wallet**
 
-We now have a single set of plans. Credits are shared across **all** connected channels (Telegram, Discord, Web Chat). 1 credit = ₦1.
+Colly has one set of plans for every business, and credits are shared across **all** connected channels (Telegram, Discord and Web Chat). WhatsApp works the same way when a line has been approved through the waitlist. 1 credit = ₦1.
 
 - **Green:** ₦15,000/month — 23,000 credits (15,000 base + 8,000 bonus = 1,600 free Telegram messages)
 - **Blue:** ₦25,000/month — 41,000 credits (25,000 base + 16,000 bonus = 3,200 free Telegram messages)
 - **Black:** ₦50,000/month — 90,000 credits (50,000 base + 40,000 bonus = 8,000 free Telegram messages)
-- **Reply costs:** Telegram/Discord/Web Chat replies cost 5 credits. WhatsApp replies cost 80 credits. Manual replies are free.
-- **Top-ups:** buy more credits any time at ₦1 per credit; they never expire.
-- **Free:** ₦0/month — 80 credits every 30 days, forever. No card required.`,
+- **Reply costs:** Telegram, Discord and Web Chat AI replies cost 5 credits. WhatsApp AI replies cost 80 credits. Manual replies are free on every channel.
+- **Top-ups:** buy more credits any time at ₦1 per credit; 3,000 credits cost ₦3,000 and never expire.
+- **Free:** ₦0/month — 80 credits every 30 days, forever. No card required. That is sixteen standard replies or one WhatsApp reply.
+
+Plan credits reset on every billing month. Top-up credits are paid for, never expire, and are only spent after the monthly allowance runs out.`,
       },
       {
         slug: "what-colly-cannot-do",
@@ -344,57 +346,58 @@ Before your first sales pitch, memorize these 6 limits. When a business owner as
         title: "Before You Start",
         order: 0,
         durationMin: 5,
-        bodyMarkdown: `**Their Telegram Bot Token (or Web Chat Link)**
+        bodyMarkdown: `**Confirm the role first**
+
+The account entry asks how the person will use Colly: **Business Owner** or **Colly Agent**. One email can hold both — an Agent profile for training and referrals, and a Business workspace for customers — and the top-left **Workspaces** modal switches between them. If they already have an account, they sign in and add the other role from that modal.
+
+**Their Telegram Bot Token (or Web Chat Link)**
 
 Since we are Telegram-first, you do not need a SIM card.
 
 1. Open Telegram and search for @BotFather.
 2. Send \`/newbot\` and follow the steps.
 3. Copy the Bot Token (e.g., 123456789:AAH...).
-4. Paste that into Colly.
+4. Paste that into Workspace → Channels → Telegram.
 
-For Web Chat, there is no token. You just copy the embed link and paste it on their website.`,
+For Web Chat there is no token. You copy the embed snippet or QR link from Workspace → Channels → Web Chat and paste it on their website. The whole app uses a warm #F6F6F4 canvas with #FFFFFF cards; dark appearance is a manual toggle in the utility rail, never an operating-system surprise.`,
       },
       {
         slug: "creating-the-account",
         title: "Creating the Account",
         order: 1,
         durationMin: 5,
-        bodyMarkdown: `You are creating an account for the business owner. They will own it forever. Do not use your own details.
+        bodyMarkdown: `You are creating the right account for the person in front of you. They will own it forever. Do not use your own email.
 
-**Step by step:**
+**Step 1 — account entry**
 
-1. Open the Colly website. Click **Sign up**.
-2. Fill in:
-   - **Business name** — exactly what customers know them as. "Mama Chidi's Provision Store" is better than "Mama Chidi Ventures Ltd."
-   - **Your name** — the owner's name. Not yours.
-   - **Email** — the owner's email. If they do not have one, help them create a Gmail. **Do not use your own email.** The owner needs password reset access.
-   - **Phone number** — the WhatsApp number from Lesson 1.
-   - **Password** — pick something strong. Write it down on paper for the owner. Show them how to change it later.
+1. Open the Colly website and click **Get started**.
+2. Enter the owner's real email. Choose **Sign up** for a new account or **Sign in** for an existing one; a one-time code is sent to that address.
+3. Open the code on the **Verify** screen (six digits). If they prefer a password, the classic sign-in link stays available.
 
-3. Click Sign up.
+**Step 2 — choose the role**
 
-**What happens next:**
+Pick **Business Owner** or **Colly Agent**.
 
-Every new account starts on the permanent Free plan: 80 credits every 30 days, forever. That is enough to try AI replies, the dashboard and real sales, with no payment and no card.
+- **Business Owner** asks for business name, your name, business phone number and an optional Agent ID. The workspace then opens with Overview, Inbox and Contacts; industry, tone, hours, address and description are filled from the Workspace drawer.
+- **Colly Agent** asks for full name, phone number and Nigerian state. The agent gets an AG-#### number, the training courses, certificate, referrals, wallet and payouts.
 
-When the 80 credits are spent, the AI pauses until the owner subscribes or tops up. The account is never deleted: the owner can still log in, see the dashboard and chat with customers manually, because manual replies are always free.
+A single account can hold **both** an Agent profile and a Business workspace. Click **Workspaces** at the top left to switch between them, or enrol in the other role from the same modal. Do not create a second email just to sell and also run a shop.
+
+**Step 3 — confirm the plan**
+
+Every new business workspace starts on the permanent Free plan: **80 credits every 30 days**, forever. That is sixteen standard AI replies or one WhatsApp reply. Manual replies are always free, and the account is never deleted when credits run out — the owner can still log in, read the Inbox and answer by hand.
 
 **Tell the owner this clearly:**
 
 > "It is free to start. You get 80 credits every 30 days, and replying by hand is always free. If you like it, you pay ₦15,000 to get more AI credits. No charge today."
 
-This removes the fear of "being locked in."
+**Step 4 — test the login**
 
-**Test the login:**
-
-Before you leave, log in together. Enter the email and password. Make sure they can do it themselves.
-
-Write the password on a piece of paper. Give it to them. Not just saved in your phone.
+Before you leave, let them sign in themselves on their own device. The light-first UI uses a #F6F6F4 canvas with #FFFFFF cards; **Appearance** in the sidebar's utility rail is the only way to turn on dark mode. Write the password on paper for them.
 
 **Do this now:**
 
-Create the account on Colly. Use the owner's real details. Do not shortcut this by using your own email — it will cause pain later when the owner needs to reset the password.`,
+Create the account with the owner's real details. Never use your own email — it will cause pain when they need a password reset.`,
       },
       {
         slug: "adding-products",
@@ -403,7 +406,7 @@ Create the account on Colly. Use the owner's real details. Do not shortcut this 
         durationMin: 5,
         bodyMarkdown: `This is the biggest work. Do not rush it.
 
-**Open Products in the sidebar. Click Add Product.**
+**Open Products under Tools in the sidebar. Click Add Product.**
 
 For each product, fill in:
 
@@ -619,7 +622,7 @@ Target: 6-10 FAQs minimum. Every business has different answers, but the categor
         durationMin: 5,
         bodyMarkdown: `Now that the AI has data, you teach it how to talk and confirm it works.
 
-**AI Tone (in Settings):**
+**AI Tone (in the Workspace drawer):**
 
 Two options:
 
@@ -703,7 +706,7 @@ Since Telegram requires no Meta approval, the moment you paste the Bot Token int
     lessons: [
       {
         slug: "dashboard-tour",
-        title: "Dashboard Tour",
+        title: "Overview Tour",
         order: 0,
         durationMin: 5,
         bodyMarkdown: `You have set everything up. Now the owner needs to know what they are looking at.
@@ -712,51 +715,43 @@ Since Telegram requires no Meta approval, the moment you paste the Bot Token int
 
 **Say this first:**
 
-> "Every message your customers send goes to this dashboard. The AI answers automatically. You can see every conversation, every customer, every sale. Let me show you where everything is."
+> "Every message your customers send lands in this workspace. The AI answers automatically. You can see every conversation, every customer, every sale. Let me show you where everything is."
 
-**Section 1 — Dashboard (2 minutes)**
+**Section 1 — Overview (2 minutes)**
 
 Point at the top of the page.
 
-> "This is your home screen. Today's sales show here. Messages handled. Active conversations. Pending invoices. Every morning when you open Colly, this is the first thing you see."
+> "This is your home screen. Today's sales, messages handled, active conversations and pending invoices all show here. Every morning when you open Colly, this is the first thing you see."
 
-Have them click **Dashboard** in the sidebar. Then let them read the numbers themselves.
+Have them click **Overview** in the sidebar. Then let them read the numbers themselves. The canvas is a calm #F6F6F4 and the cards are #FFFFFF; if they prefer dark surfaces, the Appearance toggle in the bottom utility rail is the only switch.
 
-**Section 2 — Conversations (2 minutes)**
+**Section 2 — Inbox (2 minutes)**
 
-Click **Conversations** in the sidebar.
+Click **Inbox** in the sidebar.
 
-> "Every chat your business has with a customer is here. The AI replies to most of them. You can open any chat and see what was said."
+> "Every chat your business has with a customer is here. The AI replies to most of them. You can search, filter to open conversations, and open any chat to see what was said."
 
 Open one conversation. Let them read it. This is the moment they realize the AI is actually working.
 
-**Section 3 — Products (2 minutes)**
+**Section 3 — Contacts (2 minutes)**
 
-Click **Products**.
+Click **Contacts** in the sidebar.
 
-> "This is your catalogue. Everything you sell is here. When a customer asks about a product, the AI looks here and answers. If you change a price, change it here."
+> "Every customer the AI has met is here. You can see who is inquiring, who is negotiating, who has paid and who has been delivered to."
 
-Show them one product. Point at the price.
+**Section 4 — Products and Sales (2 minutes)**
 
-> "The AI always quotes this price. So if you change the price of rice tomorrow, change it here first. Otherwise the AI will quote the old price."
+Products and Sales & invoices sit under **Tools**. Change a price in Products, not in the chat. Record a walk-in sale in Sales. Both feed the same Overview numbers.
 
-**Section 4 — Sales (2 minutes)**
+**Section 5 — Workspace drawer (1 minute)**
 
-Click **Sales**.
+Click **Workspace** in the sidebar. The right-hand drawer holds appearance, feature shortcuts and configuration links. Billing, Channels, Web Chat and Team all live behind it.
 
-> "Every sale is here. Whether it came from the AI or from you tapping it yourself. Today's total is at the top. Yesterday, last week — scroll down to see history."
-
-Click into one sale. Show them the details.
-
-**Section 5 — Settings (1 minute)**
-
-Click **Settings**.
-
-> "Your business name, AI tone, negotiation settings — all here. We already set it up together. You will not need to touch this often. But if you want the AI to sound more formal or friendly, this is where you change it."
+> "We already set the business profile together. You will not need to touch this often, but this is where you change tone, industry, hours, credits and connected channels."
 
 **Section 6 — Takeover (1 minute)**
 
-Back to Conversations. Open one. Point at the takeover button.
+Back to Inbox. Open one. Point at the takeover button.
 
 > "See this? If you ever want to reply to a customer yourself, tap here. The AI stops for this one chat. When you finish, tap Resume. The AI takes over again."
 
@@ -768,7 +763,7 @@ Then wait. Let them ask. Let them poke around. This is where they build confiden
 
 **Do this now:**
 
-Before you leave the shop, have the owner click through all 5 sections on their own device. Not yours. Theirs. Watch them do it. If they hesitate, walk them through again.`,
+Before you leave the shop, have the owner click through Overview, Inbox, Contacts, Tools and the Workspace drawer on their own device. Watch them do it. If they hesitate, walk them through again.`,
       },
       {
         slug: "human-takeover",
@@ -787,7 +782,7 @@ Before you leave the shop, have the owner click through all 5 sections on their 
 
 **How to take over:**
 
-1. Open **Conversations**
+1. Open **Inbox**
 2. Click the conversation with the customer
 3. Click **Take Over** at the top
 4. The AI pauses for this chat
@@ -852,7 +847,7 @@ That is it. Sale recorded. Stock updated. Customer recorded (as "Walk-in Custome
 **What happens automatically:**
 
 - Stock decreases by the quantity sold
-- Today's Sales updates on the Dashboard page
+- Today's Sales updates on the Overview page
 - The sale appears in the Sales history
 
 **When to use Custom Amount instead:**
@@ -882,7 +877,7 @@ Simulate a walk-in sale. Pick one product. Add it to the cart. Choose Cash. Comp
 
 **The morning check (2 minutes):**
 
-Open Colly. Click **Dashboard**.
+Open Colly. Click **Overview**.
 
 Look at these numbers:
 
@@ -890,11 +885,11 @@ Look at these numbers:
 - **Active Conversations** — any customer waiting on a reply?
 - **Today's Sales** — did anything come in overnight?
 
-If Active Conversations is above 0, open Conversations and check if the AI handled it correctly.
+If Active Conversations is above 0, open Inbox and check if the AI handled it correctly.
 
 **The evening check (2 minutes):**
 
-Open **Conversations**. Scroll through today's chats.
+Open **Inbox**. Scroll through today's chats.
 
 Look for:
 
@@ -918,7 +913,7 @@ Open **Products**. Look at any product with low stock (yellow/red badge). Restoc
 
 **The monthly check (10 minutes):**
 
-Open **Settings → Billing**.
+Open **Workspace → Billing**.
 
 - How many messages did you use this month?
 - Are you under or over your plan cap?
@@ -1213,7 +1208,7 @@ At ₦5,000 for 4 hours, you earn ₦1,250/hour. At ₦15,000, you earn ₦3,750
 
 **How to say the price:**
 
-> "Setup is ₦10,000. That includes adding your products, setting up your FAQs, testing everything, and training you. Then it is ₦15,000 a month to keep it running. First 5 days are free, so if you do not like it we stop."
+> "Setup is ₦10,000. That includes adding your products, setting up your FAQs, testing everything, and training you. Then it is ₦15,000 a month to keep it running. Start on the permanent Free plan with 80 credits every 30 days, so if you do not like it we stop before you pay."
 
 State the number. Shut up. Wait.
 
@@ -1426,11 +1421,11 @@ Commissions last for **exactly 12 months** from the date the business signs up. 
 
 - **Minimum threshold:** You can request a payout once your available commission balance reaches **₦5,000**.
 - **Instant via Paystack:** Payouts are processed instantly via Paystack directly to your bank account.
-- **Track everything:** Your earnings, bank details, and payout history are all available in the new **Wallet** tab under your agent dashboard.
+- **Track everything:** Your earnings, bank details, and payout history are all available in the **Wallet** tab of your agent dashboard.
 
 **Set up your bank details**
 
-1. Go to **Agents > Wallet** in your dashboard.
+1. Go to **Agent dashboard → Wallet**.
 2. Select your bank, enter your account number and account name.
 3. Click **Save bank details** to create your Paystack transfer recipient.
 4. Once your balance hits ₦5,000, click **Request payout** to withdraw your earnings.
@@ -1470,7 +1465,7 @@ const EXTRA_LESSONS = {
 | Telegram | Live, self-serve | Creates a bot with @BotFather, pastes the token |
 | Discord | Live, self-serve | Pastes the bot token (and optionally the server id) |
 | Web Chat | Live, no keys | Copies the embed snippet or prints the in-store QR |
-| WhatsApp | Waitlist, manual | Joins the waitlist in Settings > AI Line; Colly's team switches it on |
+| WhatsApp | Waitlist, manual | Joins the waitlist in Workspace → Channels; Colly's team switches it on |
 
 **What a reply costs**
 
@@ -1509,7 +1504,7 @@ Save the sheet as a CSV with four columns. Only two are required:
 
 **How to import**
 
-1. In Colly, open Products > Import CSV and choose the file.
+1. In Colly, open Products (under Tools) > Import CSV and choose the file.
 2. Every valid row becomes a product. A row whose name already matches a product in the catalogue (any capitalisation) is counted as a duplicate and skipped, so importing the same sheet twice never doubles the catalogue.
 3. Rows with no name, no price, or a stock that is not a whole number are reported as errors and left out.
 4. Imported rows arrive with no picture. Open the products you actually sell and upload their images from the product form.
@@ -1536,7 +1531,7 @@ Do this now: ask your first shop for their price list as a CSV file, not a photo
       title: "Web Chat: Embed Snippet and In-Store QR",
       order: 8,
       durationMin: 6,
-      bodyMarkdown: `Web Chat is the channel with zero setup friction: no Meta review, no bot token, no API key. Two things come out of Settings > Web Chat.
+      bodyMarkdown: `Web Chat is the channel with zero setup friction: no Meta review, no bot token, no API key. Two things come out of Workspace → Channels → Web Chat.
 
 **1. The embed snippet**
 
@@ -1547,7 +1542,7 @@ Do this now: ask your first shop for their price list as a CSV file, not a photo
 **2. The shareable link and QR code**
 
 - The link opens the same chat in a browser tab. Put it in Instagram bios, broadcast lists and WhatsApp Status.
-- Settings > QR Code turns that link into a printable QR. Print it for the counter, the shop door, receipts or a flyer.
+- Workspace → Channels → Web Chat → QR Code turns that link into a printable QR. Print it for the counter, the shop door, receipts or a flyer.
 - A walk-in customer scans and chats while standing in the shop, and the AI answers with the same catalogue.
 
 **What to verify before you leave**
@@ -1588,7 +1583,7 @@ The dashboard header shows the total, with a tooltip splitting plan and top-up.
 
 **Show the owner where to look**
 
-Settings > Billing shows the balance, the plan, the renewal date and the usage split. Settings > Billing > Credits sells top-ups. Settings > Billing > Plans upgrades or changes the tier.
+Workspace → Billing shows the balance, the plan, the renewal date and the usage split. Workspace → Billing → Credits sells top-ups. Workspace → Billing → Plans upgrades or changes the tier.
 
 **Say this:** "Your plan credits reset every month, your top-ups never expire, and replying by hand is always free."`,
     },
@@ -1608,7 +1603,7 @@ Settings > Billing shows the balance, the plan, the renewal date and the usage s
 
 Use it in your first-week follow-up call: "You had 214 AI replies and 12 escalations; let us look at the 12."
 
-**Owner alerts** go to the owner's personal Telegram chat, linked in Settings > AI Line. They cover the moments that need a human:
+**Owner alerts** go to the owner's personal Telegram chat, linked in Workspace → Channels. They cover the moments that need a human:
 
 - a customer needs takeover,
 - the credit balance is too low to reply.
@@ -1709,7 +1704,7 @@ const AUTHORED_COURSE_QUIZZES = {
     {
       question: "How does a business get WhatsApp on Colly?",
       options: [
-        "They join the waitlist and Colly's team switches it on",
+        "They join the waitlist and Colly's team handles the line",
         "They paste a WhatsApp token into settings",
         "They buy the Black plan",
         "It is already on for every account",
@@ -1734,51 +1729,63 @@ const AUTHORED_COURSE_QUIZZES = {
       question: "What does the Free plan give a new business?",
       options: [
         "80 credits every 30 days, no card",
-        "50 credits once",
+        "10 credits once",
         "A 7-day trial",
         "Unlimited AI replies",
       ],
       correctIndex: 0,
       explanation:
-        "Free is permanent: 80 credits re-granted every 30 days. That is one WhatsApp reply or sixteen standard replies.",
+        "Free is permanent: 80 credits are re-granted every 30 days. That is one WhatsApp reply or sixteen standard replies.",
     },
     {
       question: "What does one Telegram AI reply cost?",
-      options: ["5 credits", "80 credits", "50 credits", "Nothing"],
+      options: ["5 credits", "80 credits", "10 credits", "Nothing"],
       correctIndex: 0,
       explanation:
-        "Standard replies cost 5. WhatsApp costs 80 because Meta charges per conversation.",
+        "Standard replies cost 5 credits on Telegram, Discord and Web Chat. WhatsApp costs 80.",
     },
     {
       question: "What does one WhatsApp AI reply cost?",
       options: ["80 credits", "5 credits", "8 credits", "Nothing"],
       correctIndex: 0,
       explanation:
-        "WhatsApp is priced at 80 credits to cover Meta's per-conversation fee.",
+        "WhatsApp is priced at 80 credits because Meta charges per conversation.",
+    },
+    {
+      question: "What does the Green plan cost and include?",
+      options: [
+        "₦15,000 for 23,000 credits",
+        "₦15,000 for 24,000 credits",
+        "₦23,000 for 15,000 credits",
+        "₦18,000 for 23,000 credits",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Green is ₦15,000: 15,000 base credits plus 8,000 bonus = 23,000 credits, or 4,600 standard replies.",
     },
     {
       question: "What does the Blue plan cost and include?",
       options: [
         "₦25,000 for 41,000 credits",
-        "₦25,000 for 44,000 credits",
+        "₦25,000 for 24,000 credits",
         "₦28,000 for 41,000 credits",
         "₦41,000 for 25,000 credits",
       ],
       correctIndex: 0,
       explanation:
-        "Blue is ₦25,000: 25,000 base credits plus 16,000 bonus = 41,000.",
+        "Blue is ₦25,000: 25,000 base credits plus 16,000 bonus = 41,000 credits, or 8,200 standard replies.",
     },
     {
       question: "What does the Black plan cost and include?",
       options: [
         "₦50,000 for 90,000 credits",
-        "₦60,000 for 100,000 credits",
+        "₦60,000 for 95,000 credits",
         "₦50,000 for 50,000 credits",
         "₦90,000 for 50,000 credits",
       ],
       correctIndex: 0,
       explanation:
-        "Black is ₦50,000: 50,000 base credits plus 40,000 bonus = 90,000.",
+        "Black is ₦50,000: 50,000 base credits plus 40,000 bonus = 90,000 credits, or 18,000 standard replies.",
     },
     {
       question: "What do manual replies cost?",
@@ -1820,28 +1827,88 @@ const AUTHORED_COURSE_QUIZZES = {
   ],
   "setting-up-a-business": [
     {
-      question: "Which details are required before the profile can be saved?",
+      question: "Which roles can a person choose at account entry?",
       options: [
-        "Business name, phone and WhatsApp number",
-        "Bank account and BVN",
-        "CAC certificate",
-        "Instagram handle",
+        "Business Owner or Colly Agent",
+        "Buyer or Seller",
+        "Admin or Support",
+        "Telegram or WhatsApp",
       ],
       correctIndex: 0,
       explanation:
-        "Those three are validated on save; everything else is optional context for the AI.",
+        "The generic entry flow asks how the person will use Colly before any role-specific details are collected.",
+    },
+    {
+      question: "What does the Business Owner form ask for?",
+      options: [
+        "Business name, owner name, phone and an optional Agent ID",
+        "Bank account and BVN",
+        "CAC certificate and tax PIN",
+        "Instagram handle and ad budget",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Those four fields create the workspace; industry, tone, hours, address and description come from the Workspace drawer afterwards.",
+    },
+    {
+      question: "What does the Colly Agent form ask for?",
+      options: [
+        "Full name, phone number and Nigerian state",
+        "Business name and shop address",
+        "Paystack keys and a website",
+        "A Telegram bot token",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Agent onboarding issues an AG-#### number and opens training, certificates, referrals, wallet and payouts.",
+    },
+    {
+      question: "How does one person use both an Agent profile and a Business workspace?",
+      options: [
+        "Switch between them in the top-left Workspaces modal",
+        "Create a second email address",
+        "Ask Colly support to merge two logins",
+        "Log out and sign up again",
+      ],
+      correctIndex: 0,
+      explanation:
+        "One account can hold both roles. The Workspaces modal is the switcher and also offers enrolment in the other role.",
+    },
+    {
+      question: "Where are business profile fields such as industry, tone and hours set?",
+      options: [
+        "In the Workspace settings drawer",
+        "In the Inbox search bar",
+        "In the agent certificate",
+        "In the WhatsApp Status composer",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Workspace opens a two-panel drawer with appearance, feature shortcuts and configuration links for the current workspace.",
+    },
+    {
+      question: "What is the Inbox for?",
+      options: [
+        "Reading customer chats, searching them and taking over a conversation",
+        "Writing marketing broadcasts",
+        "Editing the agent certificate",
+        "Requesting a payout",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Inbox is the renamed Conversations surface; it keeps every chat, the Open filter and the takeover control in one place.",
     },
     {
       question: "Which tones can the owner choose?",
       options: [
-        "Formal, friendly and pidgin-friendly",
+        "Formal and friendly",
         "Formal and aggressive",
-        "Only friendly",
+        "Only pidgin-friendly",
         "Casual and sarcastic",
       ],
       correctIndex: 0,
       explanation:
-        "The tone is validated and appended to the prompt last, so it shapes every reply.",
+        "There are two validated tones. Pidgin is auto-detected from the customer's message, not selected as a third tone.",
     },
     {
       question: "What does every product need?",
@@ -1868,18 +1935,6 @@ const AUTHORED_COURSE_QUIZZES = {
         "The AI negotiates down to the floor and never below it.",
     },
     {
-      question: "What does the AI do when a product has no floor price?",
-      options: [
-        "Holds the listed price",
-        "Invents a discount",
-        "Refuses to answer",
-        "Asks the customer for an offer",
-      ],
-      correctIndex: 0,
-      explanation:
-        "No floor means no room to negotiate, so the listed price stands.",
-    },
-    {
       question: "What does the CSV importer need?",
       options: [
         "A CSV file with a name and a price in every row",
@@ -1892,18 +1947,6 @@ const AUTHORED_COURSE_QUIZZES = {
         "Name and price are the only required columns; description and stock are optional, and a row without a name or price is reported as an error instead of imported.",
     },
     {
-      question: "What should you check right after a CSV import?",
-      options: [
-        "Prices, missing descriptions, duplicates and stock numbers",
-        "Only the total number of products",
-        "The owner's email address",
-        "The plan tier",
-      ],
-      correctIndex: 0,
-      explanation:
-        "An import copies the sheet, gaps included, and imported rows have no pictures — fix the top sellers first.",
-    },
-    {
       question: "What does Web Chat require to go live?",
       options: [
         "Pasting the embed snippet (or sharing the link/QR)",
@@ -1914,18 +1957,6 @@ const AUTHORED_COURSE_QUIZZES = {
       correctIndex: 0,
       explanation:
         "Web Chat has no keys and no review; the snippet or link is the whole setup.",
-    },
-    {
-      question: "What is the in-store QR code for?",
-      options: [
-        "Opening the business's web chat for walk-in customers",
-        "Printing the catalogue as a PDF",
-        "Opening the owner's bank details",
-        "Verifying the agent's certificate",
-      ],
-      correctIndex: 0,
-      explanation:
-        "It turns foot traffic into conversations the AI can answer with the same catalogue.",
     },
     {
       question: "How is Telegram connected?",
@@ -1999,7 +2030,7 @@ const AUTHORED_COURSE_QUIZZES = {
     {
       question: "Where can the owner see the credit balance?",
       options: [
-        "The dashboard header pill and Settings > Billing",
+        "The dashboard header pill and Workspace → Billing",
         "Only by asking the agent",
         "Only on the invoice",
         "Nowhere; it is hidden",
@@ -2042,7 +2073,31 @@ const AUTHORED_COURSE_QUIZZES = {
       ],
       correctIndex: 0,
       explanation:
-        "The owner links their personal Telegram chat in Settings > AI Line.",
+        "The owner links their personal Telegram chat in Workspace → Channels.",
+    },
+    {
+      question: "Which three checks make a good daily routine in the light-first UI?",
+      options: [
+        "Overview numbers, Inbox handoffs and the credit balance",
+        "The CSS of the website, the CV and the logo",
+        "Bank statements, VAT filings and payroll",
+        "Instagram comments, TikTok views and Twitter mentions",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Overview catches sales and activity, Inbox catches handoffs, and the credit pill prevents silent AI failures.",
+    },
+    {
+      question: "What lives behind the Workspace settings drawer?",
+      options: [
+        "Profile fields, appearance, feature shortcuts and billing/channel links",
+        "Only the agent certificate",
+        "Only the FAQ list",
+        "Only the logout button",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The drawer is the configuration surface for the current workspace; it keeps the sidebar focused on Overview, Inbox and Contacts.",
     },
     {
       question: "Why add FAQs and detailed descriptions?",
@@ -2200,7 +2255,6 @@ const AUTHORED_COURSE_QUIZZES = {
   ],
 
 
-
 };
 
 /** The 40-question Final Certification Exam, grouped into the four sections. */
@@ -2240,7 +2294,7 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
     ],
     correctIndex: 1,
     explanation:
-      "Owners join the WhatsApp waitlist; the team switches the channel on manually. Never promise a switch-on date.",
+      "Owners join the WhatsApp waitlist from Workspace → Channels; the team handles the line manually. Never promise a date.",
   },
   {
     question: "How does the AI answer a question about a product?",
@@ -2256,17 +2310,29 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
   },
   {
     question: "What does one AI reply cost on Telegram, Discord or Web Chat?",
-    options: ["5 credits", "80 credits", "0 credits", "50 credits"],
+    options: ["5 credits", "80 credits", "0 credits", "10 credits"],
     correctIndex: 0,
     explanation:
-      "Standard AI replies cost 5 credits. WhatsApp replies cost 80 because Meta charges per conversation.",
+      "Standard AI replies cost 5 credits. WhatsApp AI replies cost 80 because Meta charges per conversation.",
   },
   {
-    question: "How much is one credit worth?",
-    options: ["₦1", "₦5", "₦80", "₦1,000"],
+    question: "What does one WhatsApp AI reply cost?",
+    options: ["80 credits", "5 credits", "8 credits", "Nothing"],
     correctIndex: 0,
     explanation:
-      "1 credit = ₦1. Top-ups are sold at face value, so a 3,000-credit pack costs ₦3,000.",
+      "WhatsApp replies are priced at 80 credits to cover Meta's per-conversation fee.",
+  },
+  {
+    question: "How much is one credit worth, and what do top-ups cost?",
+    options: [
+      "₦1; a 3,000-credit top-up costs ₦3,000",
+      "₦5; a 3,000-credit top-up costs ₦15,000",
+      "₦80; top-ups are free",
+      "₦1,000; top-ups cost ₦1 per message",
+    ],
+    correctIndex: 0,
+    explanation:
+      "1 credit = ₦1, and top-ups are sold at face value, so a 3,000-credit pack costs ₦3,000.",
   },
   {
     question: "What does the permanent Free plan include?",
@@ -2281,8 +2347,7 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
       "Every account gets 80 credits, re-granted every 30 days. That is exactly one WhatsApp reply or sixteen standard replies.",
   },
   {
-    question:
-      "What happens to unused plan credits when a new billing month starts?",
+    question: "What happens to unused plan credits when a new billing month starts?",
     options: [
       "They are replaced by the new month's allowance",
       "They roll over forever",
@@ -2292,18 +2357,6 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
     correctIndex: 0,
     explanation:
       "Plan credits are a monthly bucket: the new charge overwrites the balance, so unused allowance never rolls over.",
-  },
-  {
-    question: "What is special about top-up credits?",
-    options: [
-      "They never expire",
-      "They reset every month",
-      "They only work on WhatsApp",
-      "They expire after 7 days",
-    ],
-    correctIndex: 0,
-    explanation:
-      "Top-ups were paid for, so they stay on the balance until they are spent. Only plan credits reset.",
   },
   {
     question:
@@ -2320,28 +2373,76 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
   },
   // --- Section 2: Setting Up a Business ---
   {
-    question: "Which business details are required before the AI can reply?",
+    question: "Which roles can a person choose at account entry?",
     options: [
-      "Business name, phone and WhatsApp number",
-      "Bank account and BVN",
-      "Instagram and TikTok handles",
-      "A CAC certificate",
+      "Business Owner or Colly Agent",
+      "Buyer or Seller",
+      "Admin or Support",
+      "Telegram or WhatsApp",
     ],
     correctIndex: 0,
     explanation:
-      "Colly refuses to save the profile without a name, phone and WhatsApp number; everything else is optional context.",
+      "The generic email-and-code flow asks how the person will use Colly before collecting any role-specific details.",
+  },
+  {
+    question: "What does the Business Owner onboarding form ask for?",
+    options: [
+      "Business name, owner name, phone and an optional Agent ID",
+      "Bank account and BVN",
+      "CAC certificate and tax PIN",
+      "Instagram handle and ad budget",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Those fields create the workspace; industry, tone, hours, address and description are filled from the Workspace drawer afterwards.",
+  },
+  {
+    question: "What does the Colly Agent onboarding form ask for?",
+    options: [
+      "Full name, phone number and Nigerian state",
+      "Business name and shop address",
+      "Paystack keys and a website",
+      "A Telegram bot token",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Agent onboarding issues an AG-#### number and opens training, certificates, referrals, wallet and payouts.",
+  },
+  {
+    question: "How does one account hold both an Agent profile and a Business workspace?",
+    options: [
+      "Switch between them in the top-left Workspaces modal",
+      "Create a second email address",
+      "Ask Colly support to merge two logins",
+      "Log out and sign up again",
+    ],
+    correctIndex: 0,
+    explanation:
+      "One email can hold both roles. The Workspaces modal is the switcher and also offers enrolment in the other role.",
+  },
+  {
+    question: "Where does an owner change industry, tone and business hours?",
+    options: [
+      "In the Workspace settings drawer",
+      "In the Inbox search bar",
+      "In the agent certificate",
+      "In the WhatsApp Status composer",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Workspace opens the two-panel configuration drawer; Inbox, Contacts and Overview stay focused on daily work.",
   },
   {
     question: "Which tones can an owner choose for the AI?",
     options: [
-      "Formal, friendly and pidgin-friendly",
+      "Formal and friendly",
       "Formal and aggressive",
-      "Only friendly",
+      "Only pidgin-friendly",
       "Casual and sarcastic",
     ],
     correctIndex: 0,
     explanation:
-      "The tone is validated on save and appended to the prompt last, so it colours every reply.",
+      "There are two validated tones. Pidgin is auto-detected from the customer's message, not selected as a third tone.",
   },
   {
     question: "What must a product have before the AI can recommend it?",
@@ -2354,18 +2455,6 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
     correctIndex: 0,
     explanation:
       "The catalogue is the AI's only source of product truth, so every product needs a name, price and description.",
-  },
-  {
-    question: "What does the floor price on a product do?",
-    options: [
-      "Sets the lowest price the AI may accept while negotiating",
-      "Sets the delivery fee",
-      "Sets the VAT rate on invoices",
-      "Hides the product from the catalogue",
-    ],
-    correctIndex: 0,
-    explanation:
-      "The AI negotiates down to the floor price and never below it; without a floor it holds the listed price.",
   },
   {
     question: "What does the CSV import do?",
@@ -2389,24 +2478,12 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
     ],
     correctIndex: 0,
     explanation:
-      "Web Chat is on for every account: the owner copies the embed snippet (or link) and the widget is live.",
-  },
-  {
-    question: "What is the in-store QR code for?",
-    options: [
-      "It opens the business's web chat so walk-in customers can chat",
-      "It downloads the catalogue as a PDF",
-      "It opens the owner's bank account details",
-      "It prints the agent's certificate",
-    ],
-    correctIndex: 0,
-    explanation:
-      "Printing the QR on a counter or flyer turns foot traffic into web-chat conversations the AI can answer.",
+      "Web Chat is on for every account: the owner copies the embed snippet, link or QR and the widget is live.",
   },
   {
     question: "How does an owner connect Telegram?",
     options: [
-      "Create a bot with @BotFather and paste its token into Colly",
+      "Create a bot with @BotFather and paste its token into Workspace → Channels",
       "Email Meta support",
       "Ask the customer to add the shop",
       "Scan a QR code in the Telegram app",
@@ -2414,30 +2491,6 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
     correctIndex: 0,
     explanation:
       "The self-serve flow is BotFather, then the token; Colly verifies the bot and shows its username.",
-  },
-  {
-    question: "What does the Discord connection need?",
-    options: [
-      "The bot token, plus the server id if the bot should answer in one server",
-      "The owner's Discord password",
-      "A CAC certificate",
-      "A WhatsApp number",
-    ],
-    correctIndex: 0,
-    explanation:
-      "The token authorises the bot; the optional server id tells Colly which server to answer in.",
-  },
-  {
-    question: "Where do owner alerts (new handoffs, low credits) go?",
-    options: [
-      "To the owner's linked Telegram chat",
-      "By SMS only",
-      "By email only",
-      "To the customer",
-    ],
-    correctIndex: 0,
-    explanation:
-      "Owners link their personal Telegram chat in settings and Colly alerts them there.",
   },
   // --- Section 3: Training the Owner ---
   {
@@ -2515,26 +2568,26 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
   {
     question: "Which three checks should an owner make each day?",
     options: [
-      "The inbox, today's sales and the credit balance",
+      "Overview numbers, Inbox handoffs and the credit balance",
       "The CSS of the website, the CV and the logo",
       "Bank statements, VAT filings and payroll",
       "Instagram comments, TikTok views and Twitter mentions",
     ],
     correctIndex: 0,
     explanation:
-      "The inbox catches handoffs, sales confirm money made, and the credit balance prevents silent AI failures.",
+      "Overview catches sales and activity, Inbox catches handoffs, and the credit pill prevents silent AI failures.",
   },
   {
     question: "What does the weekly report summarise?",
     options: [
-      "Conversations, sales, top products and AI usage",
+      "AI replies, manual replies, escalations and total sales",
       "Only the owner's bank balance",
       "The agent's certificate status",
       "The website's page-load speed",
     ],
     correctIndex: 0,
     explanation:
-      "One email-style summary per week: what customers asked, what sold and how many credits the AI spent.",
+      "One seven-day operating summary: what the AI answered, what it handed over, what the owner handled and what sold.",
   },
   {
     question: "What should the AI do when no product matches the request?",
@@ -2549,16 +2602,11 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
       "Only a zero-result catalogue search justifies \"we don't have it\"; anything else must come from the results.",
   },
   {
-    question: "Why must the catalogue stay up to date?",
-    options: [
-      "The AI can only answer from what is in the catalogue",
-      "The dashboard stops loading",
-      "Paystack suspends unpaid accounts",
-      "The QR code stops working",
-    ],
+    question: "How much does a 3,000-credit top-up pack cost?",
+    options: ["₦3,000", "₦5,250", "₦1,500", "₦300"],
     correctIndex: 0,
     explanation:
-      "Colly has no memory of products outside the catalogue; empty or stale rows become wrong answers.",
+      "Top-ups are sold at face value, 1 credit = ₦1, so 3,000 credits cost ₦3,000 and never expire.",
   },
   // --- Section 4: Sales & Support ---
   {
@@ -2583,7 +2631,7 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
     ],
     correctIndex: 0,
     explanation:
-      "Agents triage; only Colly's team fixes platform bugs or switches WhatsApp on. Promise follow-up, not a fix.",
+      "Agents triage; only Colly's team fixes platform bugs or enables WhatsApp. Promise follow-up, not a fix.",
   },
   {
     question: "How should an owner pay for a Colly plan?",
@@ -2600,7 +2648,7 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
   {
     question: "An owner says Colly is too expensive. What is the strongest reply?",
     options: [
-      "Show what the allowance buys: 23,000 credits on Green is 4,600 standard replies or 100 WhatsApp replies",
+      "Show what the allowance buys: Green's 23,000 credits are 4,600 standard replies or 287 WhatsApp replies",
       "Tell them the price cannot change",
       "Suggest they stop using the AI",
       "Offer a discount code that does not exist",
@@ -2660,14 +2708,14 @@ const AUTHORED_FINAL_EXAM_QUESTIONS = [
   {
     question: "Which plan fits a boutique that is just starting out?",
     options: [
-      "Green at ₦15,000 a month for 23,000 credits",
+      "Free to test, then Green at ₦15,000 a month for 23,000 credits",
       "Black at ₦50,000 a month",
-      "Blue at ₦41,000 a month",
+      "Blue at ₦25,000 a month for 41,000 credits",
       "No plan, because the AI needs a paid tier",
     ],
     correctIndex: 0,
     explanation:
-      "Green is the entry tier; the Free plan also works for testing, and upgrades can happen at any time.",
+      "Free gives 80 credits every 30 days for testing; Green is the entry paid tier, and upgrades can happen at any time.",
   },
   {
     question: "How does an agent become certified?",

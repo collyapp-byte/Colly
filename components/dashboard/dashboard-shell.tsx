@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Bell, Settings, PanelLeft, Moon, Sun } from "lucide-react";
 import { Sidebar } from "./sidebar";
@@ -8,7 +8,7 @@ import { MobileNav } from "./mobile-nav";
 import { usePathname } from "next/navigation";
 import { PlanChip } from "./plan-chip";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
-import { ThemeCircleTransition, useTheme } from "@/components/theme/theme-circle-transition";
+import { useTheme } from "@/components/theme/theme-circle-transition";
 
 type DashboardShellProps = {
   businessName?: string;
@@ -44,6 +44,7 @@ export function DashboardShell({
   children,
 }: DashboardShellProps): React.JSX.Element {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   // Remember the overflow state before the drawer opens, so we can restore it on close.
   const previousOverflow = useRef<string | undefined>(undefined);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +53,13 @@ export function DashboardShell({
   const segment = pathname === "/" ? "Dashboard" : (pathname.split("/")[1] || "Dashboard");
   const title = segment.charAt(0).toUpperCase() + segment.slice(1);
   const label = businessName?.trim() || title;
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark: contextIsDark, toggleTheme: contextToggleTheme } = useTheme();
+  // Use context isDark for the DOM class and button label; default to light mode
+  const isDark = contextIsDark !== undefined ? contextIsDark : false;
+  // The context's toggleTheme handles both state update and localStorage, plus the circular transition
+  const toggleTheme = useCallback((triggerRect: DOMRect | null) => {
+    contextToggleTheme(triggerRect);
+  }, [contextToggleTheme]);
 
   // While the drawer is open it is a modal surface: Escape closes it, the page
   // behind stops scrolling, focus moves inside, Tab cycles within it and focus
@@ -64,25 +71,6 @@ export function DashboardShell({
     previousOverflow.current = document.body.style.overflow;
   }, [mobileNavOpen]);
 
-  // Live bell dot: poll the API for unread escalation count
-  useEffect(() => {
-    const fetchCount = async () => {
-      try {
-        const res = await fetch("/api/notifications", { method: "GET", cache: "no-store" });
-        if (res.ok) {
-          const { unreadCount } = await res.json();
-          // pendingEscalations prop is set by the dashboard layout; we keep the
-          // local count in sync for the badge display.
-        }
-      } catch (err) {
-        console.error("[dashboard-shell] bell poll failed:", err);
-      }
-    };
-    fetchCount();
-    const interval = setInterval(fetchCount, 30_000); // 30s
-    return () => clearInterval(interval);
-  }, []);
-
   function focusableElements(): HTMLElement[] {
       if (!drawerRef.current) return [];
       return Array.from(
@@ -92,7 +80,7 @@ export function DashboardShell({
       ).filter((element) => !element.closest("[inert]"));
     }
 
-    function handleKeyDown(event: KeyboardEvent) {
+  const handleKeyDown = useCallback((event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileNavOpen(false);
         return;
@@ -116,10 +104,9 @@ export function DashboardShell({
         event.preventDefault();
         first.focus();
       }
-    }
+    }, []);
 
   useEffect(() => {
-    const trigger = menuButtonRef.current;
     document.body.style.overflow = "hidden";
     drawerRef.current?.focus();
 
@@ -128,7 +115,7 @@ export function DashboardShell({
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow?.current ?? "";
     };
-  }, []);
+  }, [handleKeyDown]);
 
   /*
    * `overflow-x-clip`, never `overflow-x-hidden`: `hidden` turns these boxes
@@ -138,10 +125,9 @@ export function DashboardShell({
    * gesture, so pinch-to-zoom stays optical.
    */
   return (
-    <ThemeCircleTransition>
-      <div
+    <div
       data-dashboard-shell
-      className="min-h-screen w-full max-w-full overflow-x-clip bg-background bg-radial-[ellipse_at_top] from-orange-100/40 via-gray-50 to-blue-100/20 dark:from-orange-500/10 dark:via-background dark:to-blue-500/10"
+      className="min-h-screen w-full max-w-full overflow-x-clip bg-background"
     >
       {/* Mobile drawer */}
       {mobileNavOpen && (
@@ -165,6 +151,7 @@ export function DashboardShell({
             <Sidebar
               ownerName={ownerName}
               ownerEmail={ownerEmail}
+              businessName={businessName}
               onClose={() => setMobileNavOpen(false)}
               hasNoProducts={hasNoProducts}
               hasNoFaqs={hasNoFaqs}
@@ -179,11 +166,16 @@ export function DashboardShell({
         {/* Desktop sidebar */}
         <aside
           data-print-hide
-          className="hidden w-64 shrink-0 flex-col md:flex"
+          className={`hidden shrink-0 flex-col transition-[width] duration-250 md:flex ${
+            sidebarCollapsed ? "md:w-[76px]" : "md:w-64"
+          }`}
         >
           <Sidebar
             ownerName={ownerName}
             ownerEmail={ownerEmail}
+            businessName={businessName}
+            collapsed={sidebarCollapsed}
+            onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
             hasNoProducts={hasNoProducts}
             hasNoFaqs={hasNoFaqs}
             hasNoChannels={hasNoChannels}
@@ -217,6 +209,20 @@ export function DashboardShell({
               </Link>
             </div>
           )}
+          {/* Trial / status strip */}
+          <div
+            data-print-hide
+            className="mx-3 mt-3 flex items-center justify-center gap-1 rounded-full bg-strip px-4 py-2 text-center text-[11.5px] font-medium text-muted sm:text-[12px] md:mx-0"
+          >
+            <span>Try Startup for three days. No card needed.</span>
+            <Link
+              href="/settings/billing/plans"
+              className="font-semibold text-main underline underline-offset-2 transition-opacity hover:opacity-70"
+            >
+              Start Free Trial
+            </Link>
+          </div>
+
           {/* Top bar - glass, floats over the tinted page background. It scrolls
               horizontally on narrow screens so the bar never widens the page. */}
           <header
@@ -297,8 +303,7 @@ export function DashboardShell({
       <div data-print-hide>
         <MobileNav />
       </div>
-      </div>
-    </ThemeCircleTransition>
+    </div>
   );
 }
 

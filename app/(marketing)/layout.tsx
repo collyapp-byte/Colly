@@ -18,7 +18,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   // (app/layout.tsx), so marketing pages must not add a second copy — a
   // duplicate <Script> would report every visit twice.
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc] bg-radial-[ellipse_at_top] from-orange-100/40 via-gray-50 to-blue-100/20 pt-20">
+    <div className="flex min-h-screen flex-col bg-background pt-20">
       <MarketingHeader />
 
       <main className="flex-1">{children}</main>
