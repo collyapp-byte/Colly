@@ -139,7 +139,7 @@ test("legacy auth pages redirect into get-started and keep the query", () => {
   );
   assert.match(
     source("app/(auth)/get-started/verify/page.tsx"),
-    /getStartedRoleHref\(query\)/,
+    /getStartedHref\(query\)/,
   );
   assert.match(
     source("app/(auth)/get-started/role/page.tsx"),
@@ -147,24 +147,35 @@ test("legacy auth pages redirect into get-started and keep the query", () => {
   );
 });
 
-test("passwordless onboarding accepts sign-in links and six-digit codes", () => {
+test("passwordless onboarding is magic-link only", () => {
   const entry = source("app/(auth)/get-started/page.tsx");
+  assert.match(entry, /signInWithOtp\(\{/);
   assert.match(
     entry,
     /emailRedirectTo: getStartedAuthCallbackUrl\(\s*window\.location\.origin,\s*email,\s*query,\s*\)/,
   );
-  assert.match(entry, /secure sign-in link or code/);
+  assert.match(entry, /secure sign-in link\./);
+  assert.doesNotMatch(entry, /sign-in link or code/);
 
   const verify = source("app/(auth)/get-started/verify/page.tsx");
+  assert.match(verify, /params\.get\("email"\)/);
   assert.match(verify, /params\.get\("error"\)/);
-  assert.match(verify, /secure sign-in link we emailed you/);
+  assert.match(verify, /Check your email/);
+  assert.match(verify, /email \|\| "your email"/);
+  assert.match(verify, /click the sign-in link/);
+  assert.match(verify, /Spam or Promotions/);
+  assert.match(verify, /Resend sign-in link/);
+  assert.match(verify, /cooldown > 0/);
+  assert.match(verify, /Use a different email/);
+  assert.match(verify, /getStartedHref\(query\)/);
+  assert.match(verify, /signInWithOtp\(\{/);
   assert.match(
     verify,
     /emailRedirectTo: getStartedAuthCallbackUrl\(\s*window\.location\.origin,\s*email,\s*query,\s*\)/,
   );
-  assert.match(
+  assert.doesNotMatch(
     verify,
-    /verifyOtp\(\{[\s\S]*?email,[\s\S]*?token,[\s\S]*?type: "email"/,
+    /verifyOtp|one-time-code|Security Check|Verify Code|Digit \$\{|Array\(6\)|six-digit/i,
   );
 
   const callback = source("app/auth/callback/route.ts");
