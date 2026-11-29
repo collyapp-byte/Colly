@@ -33,7 +33,7 @@ function AccountEntryInner() {
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          shouldCreateUser: signup,
+          shouldCreateUser: true,
           emailRedirectTo: getStartedAuthCallbackUrl(
             window.location.origin,
             email,

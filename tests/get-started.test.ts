@@ -163,6 +163,8 @@ test("legacy auth pages redirect into get-started and keep the query", () => {
 test("passwordless onboarding supports six-digit codes and sign-in links", () => {
   const entry = source("app/(auth)/get-started/page.tsx");
   assert.match(entry, /signInWithOtp\(\{/);
+  assert.match(entry, /shouldCreateUser: true/);
+  assert.doesNotMatch(entry, /shouldCreateUser: signup/);
   assert.match(
     entry,
     /emailRedirectTo: getStartedAuthCallbackUrl\(\s*window\.location\.origin,\s*email,\s*query,\s*\)/,
@@ -225,6 +227,7 @@ test("passwordless onboarding supports six-digit codes and sign-in links", () =>
   assert.match(verify, /Use a different email/);
   assert.match(verify, /getStartedHref\(query\)/);
   assert.match(verify, /signInWithOtp\(\{/);
+  assert.match(verify, /shouldCreateUser: true/);
   assert.match(
     verify,
     /emailRedirectTo: getStartedAuthCallbackUrl\(\s*window\.location\.origin,\s*email,\s*query,\s*\)/,
