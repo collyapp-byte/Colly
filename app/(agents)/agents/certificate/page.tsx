@@ -8,7 +8,6 @@ import {
   Check,
   Copy,
   Download,
-  Image as ImageIcon,
   TriangleAlert,
 } from "lucide-react";
 import { useAgentData } from "@/components/agents/use-agent-data";
@@ -94,15 +93,6 @@ export default function AgentCertificatePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Download badge (PNG) */}
-          <a
-            href="/api/agents/certificate/badge"
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
-          >
-            <ImageIcon className="h-4 w-4" aria-hidden />
-            Download badge
-          </a>
-
           {/* Download certificate (PDF) */}
           <a
             href="/api/agents/certificate/pdf"
@@ -133,7 +123,7 @@ export default function AgentCertificatePage() {
         </div>
       </div>
 
-      {/* Shareable badge (inline SVG — same artwork as the download route) */}
+      {/* Shareable badge, rendered inline from the same artwork builder */}
       <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-panel-border bg-white p-6 sm:flex-row sm:justify-center sm:gap-8 sm:p-8">
         <AgentCertificationBadge
           fullName={agent.fullName}
@@ -145,15 +135,8 @@ export default function AgentCertificatePage() {
             Your certified badge
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Use the PNG on LinkedIn and your social profiles.
+            Share your certification on LinkedIn and your social profiles.
           </p>
-          <a
-            href="/api/agents/certificate/badge"
-            className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[#FF6600] hover:underline"
-          >
-            <Download className="h-4 w-4" aria-hidden />
-            Download PNG
-          </a>
         </div>
       </div>
 

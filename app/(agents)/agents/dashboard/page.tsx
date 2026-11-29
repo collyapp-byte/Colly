@@ -292,14 +292,6 @@ export default function AgentDashboardPage() {
                       >
                         <a
                           role="menuitem"
-                          href={`/api/agents/badges/${badge.courseSlug}/png`}
-                          onClick={() => setMenuOpen(null)}
-                          className="block px-3 py-2 text-xs text-gray-700 transition-colors hover:bg-gray-50"
-                        >
-                          Download PNG
-                        </a>
-                        <a
-                          role="menuitem"
                           href={`/api/agents/badges/${badge.courseSlug}/svg`}
                           onClick={() => setMenuOpen(null)}
                           className="block px-3 py-2 text-xs text-gray-700 transition-colors hover:bg-gray-50"

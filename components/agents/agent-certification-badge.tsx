@@ -5,10 +5,9 @@ import { renderAgentCertificationBadgeSvg } from "@/lib/agent-certification-badg
 /**
  * The standalone "Certified Agent" badge, rendered as inline SVG.
  *
- * The markup comes from `renderAgentCertificationBadgeSvg` (the same builder the
- * PNG/SVG download route uses), so the on-page badge and the downloadable asset
- * can never drift. The source is generated locally from trusted values, so
- * injecting it directly is safe.
+ * The markup comes from `renderAgentCertificationBadgeSvg`, the single source
+ * of truth for the badge artwork. The source is generated locally from trusted
+ * values, so injecting it directly is safe.
  */
 type AgentCertificationBadgeProps = {
   fullName?: string | null;

@@ -9,8 +9,8 @@ import { badgeDownloadHeaders, badgeSvgPath } from "@/lib/badge-assets";
 /**
  * Downloads an earned course badge as the original SVG.
  *
- * Same gating as the PNG route: only the agent who earned the badge may download
- * it (401 unauthenticated, 403 when not earned).
+ * Only the agent who earned the badge may download it (401 unauthenticated,
+ * 403 when not earned).
  */
 export async function GET(
   _request: Request,
@@ -42,7 +42,7 @@ export async function GET(
     const svg = await readFile(badgeSvgPath(courseSlug));
 
     return new Response(new Uint8Array(svg), {
-      headers: badgeDownloadHeaders(courseSlug, "svg"),
+      headers: badgeDownloadHeaders(courseSlug),
     });
   } catch (error) {
     console.error("[GET /api/agents/badges/[courseSlug]/svg]", error);

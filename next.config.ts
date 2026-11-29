@@ -31,10 +31,6 @@ const nextConfig: NextConfig = {
        downscale of the shipped file. */
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
   },
-  // `sharp` rasterises badge SVGs to PNG at runtime and `@resvg/resvg-js` is the
-  // optional fallback; both are loaded dynamically, so keep them out of the
-  // bundle rather than letting the bundler try to resolve the (optional) fallback.
-  serverExternalPackages: ["sharp", "@resvg/resvg-js"],
   turbopack: {
     rules: {
       "*.css": {

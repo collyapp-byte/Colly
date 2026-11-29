@@ -3,8 +3,8 @@ import path from "node:path";
 import type { CourseSlug } from "@/lib/course-badge-meta";
 
 /**
- * Helpers for serving the static badge artwork in `public/badges`, shared by the
- * PNG and SVG download routes.
+ * Helpers for serving the static badge artwork in `public/badges` and the logo
+ * embedded in the certificate PDF.
  */
 
 /** Absolute path to the earned-state SVG for a badge-eligible course. */
@@ -15,11 +15,10 @@ export function badgeSvgPath(courseSlug: CourseSlug): string {
 /** Download headers: attachment filename plus private caching. */
 export function badgeDownloadHeaders(
   courseSlug: string,
-  ext: "png" | "svg",
 ): Record<string, string> {
   return {
-    "Content-Type": ext === "png" ? "image/png" : "image/svg+xml",
-    "Content-Disposition": `attachment; filename="${courseSlug}-badge.${ext}"`,
+    "Content-Type": "image/svg+xml",
+    "Content-Disposition": `attachment; filename="${courseSlug}-badge.svg"`,
     "Cache-Control": "private, max-age=3600",
   };
 }
@@ -40,15 +39,4 @@ export async function collyLogoDataUri(): Promise<string> {
     const svg = await readFile(path.join(publicDir, "logo.svg"));
     return `data:image/svg+xml;base64,${svg.toString("base64")}`;
   }
-}
-
-/** Download headers for the certified-agent badge PNG. */
-export function certificationBadgeHeaders(
-  agentNumber: string,
-): Record<string, string> {
-  return {
-    "Content-Type": "image/png",
-    "Content-Disposition": `attachment; filename="colly-agent-${agentNumber}-badge.png"`,
-    "Cache-Control": "private, max-age=3600",
-  };
 }

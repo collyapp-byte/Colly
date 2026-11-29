@@ -1,15 +1,10 @@
 /**
  * Single source of truth for the standalone "Certified Agent" badge artwork.
  *
- * The same markup is used in two places:
- * - `components/agents/agent-certification-badge.tsx` renders it inline on the
- *   certificate page.
- * - `app/api/agents/certificate/badge/route.ts` rasterises it to a PNG (and
- *   serves the SVG) for LinkedIn sharing.
- *
- * The builder is intentionally pure (no Node APIs, no fonts to register) so it
- * can run on both the server and the client. Callers pass in `logoSrc` because
- * the server embeds a data URI while the browser can use the public path.
+ * `components/agents/agent-certification-badge.tsx` renders it inline on the
+ * certificate page. The builder is intentionally pure (no Node APIs, no fonts
+ * to register) so it can run on both the server and the client; callers pass
+ * in `logoSrc` because the browser uses the public path.
  *
  * Styling follows the clean, professional IBM/Microsoft badge convention: a
  * white card, the brand mark and wordmark, a small-caps programme line, the
@@ -21,17 +16,11 @@ export type AgentCertificationBadgeOptions = {
   fullName?: string | null;
   /** Certification year. Defaults to the current year. */
   year?: number;
-  /** Logo source: a data URI on the server, or a public path in the browser. */
+  /** Logo source: a public path in the browser. */
   logoSrc: string;
-  /**
-   * Optional `@font-face` CSS (base64 Inter) injected into `<defs>`. The PNG
-   * route passes this so a container without Helvetica still renders names
-   * instead of tofu boxes.
-   */
-  fontCss?: string;
 };
 
-/** The badge is authored at this square size (px) and rasterised 1:1. */
+/** The badge is authored at this square size (px). */
 export const CERTIFICATION_BADGE_SIZE = 500;
 
 const ORANGE = "#FF6600";
@@ -62,7 +51,6 @@ export function renderAgentCertificationBadgeSvg({
   fullName,
   year = new Date().getFullYear(),
   logoSrc,
-  fontCss,
 }: AgentCertificationBadgeOptions): string {
   const size = CERTIFICATION_BADGE_SIZE;
   const name = (fullName?.trim() || "Certified Agent").slice(0, 48);
@@ -72,7 +60,6 @@ export function renderAgentCertificationBadgeSvg({
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Colly Certified Agent badge">
   <defs>
-    ${fontCss ? `<style type="text/css"><![CDATA[${fontCss}]]></style>` : ""}
     <clipPath id="badge-clip">
       <rect x="0" y="0" width="${size}" height="${size}" rx="28" />
     </clipPath>
