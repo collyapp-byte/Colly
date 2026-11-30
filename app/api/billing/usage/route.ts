@@ -43,22 +43,32 @@ export async function GET() {
       return unauthorized();
     }
 
-    const business = await prisma.business.findUniqueOrThrow({
-      where: { id: businessId },
-      select: {
-        id: true,
-        plan: true,
-        planInterval: true,
-        planStatus: true,
-        planExpiresAt: true,
-        channel: true,
-        planCredits: true,
-        topUpCredits: true,
-        lastFreeGrantAt: true,
-        subscriptionStatus: true,
-        gracePeriodEndsAt: true,
-      },
-    });
+    const [business, usageRows] = await Promise.all([
+      prisma.business.findUniqueOrThrow({
+        where: { id: businessId },
+        select: {
+          id: true,
+          plan: true,
+          planInterval: true,
+          planStatus: true,
+          planExpiresAt: true,
+          channel: true,
+          planCredits: true,
+          topUpCredits: true,
+          lastFreeGrantAt: true,
+          subscriptionStatus: true,
+          gracePeriodEndsAt: true,
+        },
+      }),
+      prisma.$queryRaw<{ ai: number; manual: number }[]>`
+        SELECT
+          COUNT(*) FILTER (WHERE "sender" = 'ai')::int AS ai,
+          COUNT(*) FILTER (WHERE "sender" = 'agent')::int AS manual
+        FROM "Message"
+        WHERE "businessId" = ${businessId}
+          AND "createdAt" >= date_trunc('month', now())
+      `,
+    ]);
 
     // A cancelled or lapsed paid plan is demoted to Free BEFORE the wallet is
     // read, so the dashboard plan chip (and the billing/credits pages, which all
@@ -73,16 +83,7 @@ export async function GET() {
     // alone; it returns the same record with planCredits/topUpCredits refreshed.
     const wallet = await ensureFreeGrant(current);
 
-    const [{ ai: aiRepliesUsed, manual: manualRepliesUsed }] = await prisma.$queryRaw<
-      { ai: number; manual: number }[]
-    >`
-      SELECT
-        COUNT(*) FILTER (WHERE "sender" = 'ai')::int AS ai,
-        COUNT(*) FILTER (WHERE "sender" = 'agent')::int AS manual
-      FROM "Message"
-      WHERE "businessId" = ${businessId}
-        AND "createdAt" >= date_trunc('month', now())
-    `;
+    const [{ ai: aiRepliesUsed, manual: manualRepliesUsed }] = usageRows;
 
     const limits = getPlanLimits(wallet.plan, business.planInterval);
 

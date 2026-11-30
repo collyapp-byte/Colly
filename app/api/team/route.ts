@@ -120,18 +120,20 @@ export async function POST(request: Request) {
       return conflict("That is your own address — you already own this business");
     }
 
-    const ownerRow = await prisma.user.findUnique({
-      where: { email },
-      select: { id: true },
-    });
+    const [ownerRow, existing] = await Promise.all([
+      prisma.user.findUnique({
+        where: { email },
+        select: { id: true },
+      }),
+      prisma.teamMember.findFirst({
+        where: { email: { equals: email, mode: "insensitive" } },
+        select: { businessId: true },
+      }),
+    ]);
     if (ownerRow) {
       return conflict("That address already owns a Colly business, so it cannot join as staff");
     }
 
-    const existing = await prisma.teamMember.findFirst({
-      where: { email: { equals: email, mode: "insensitive" } },
-      select: { businessId: true },
-    });
     if (existing) {
       return conflict(
         existing.businessId === businessId

@@ -60,13 +60,30 @@ export async function GET(
     const { id } = await context.params;
 
     // Scoped by businessId so another tenant's conversation reads as not found.
-    const conversation = await prisma.conversation.findFirst({
-      where: { id, businessId },
-      include: {
-        customer: { select: { id: true, name: true, phone: true } },
-        messages: { orderBy: { createdAt: "asc" } },
-      },
-    });
+    // Billing state for the page banner is independent of the thread itself.
+    // Credit Economy: AI replies spend credits (5 on Telegram/Discord/Web Chat,
+    // 80 on WhatsApp) while manual replies are always free, so only the AI can
+    // be paused by billing.
+    const [conversation, business] = await Promise.all([
+      prisma.conversation.findFirst({
+        where: { id, businessId },
+        include: {
+          customer: { select: { id: true, name: true, phone: true } },
+          messages: { orderBy: { createdAt: "asc" } },
+        },
+      }),
+      prisma.business.findUniqueOrThrow({
+        where: { id: businessId },
+        select: {
+          plan: true,
+          planInterval: true,
+          channel: true,
+          planStatus: true,
+          planCredits: true,
+          topUpCredits: true,
+        },
+      }),
+    ]);
 
     if (!conversation) {
       return Response.json(
@@ -76,21 +93,6 @@ export async function GET(
     }
 
     const { messages, ...meta } = conversation;
-
-    // Billing state for the page banner. Credit Economy: AI replies spend
-    // credits (5 on Telegram/Discord/Web Chat, 80 on WhatsApp) while manual
-    // replies are always free, so only the AI can be paused by billing.
-    const business = await prisma.business.findUniqueOrThrow({
-      where: { id: businessId },
-      select: {
-        plan: true,
-        planInterval: true,
-        channel: true,
-        planStatus: true,
-        planCredits: true,
-        topUpCredits: true,
-      },
-    });
     const limits = getPlanLimits(business.plan, business.planInterval);
     const aiCreditCost = getAiReplyCreditCost(business.channel);
     // Split wallet: the AI can reply while the allowance plus top-ups cover it.

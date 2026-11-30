@@ -17,14 +17,10 @@ export default async function BusinessPage() {
   await connection();
   const user = await requireAuth();
 
-  const business = await prisma.business.findUnique({
-    where: { id: user.businessId },
-  });
-  if (!business) {
-    notFound();
-  }
-
-  const [products, faqs, customers, teamCount] = await Promise.all([
+  const [business, products, faqs, customers, teamCount] = await Promise.all([
+    prisma.business.findUnique({
+      where: { id: user.businessId },
+    }),
     prisma.product.findMany({
       where: { businessId: user.businessId },
       orderBy: { createdAt: "desc" },
@@ -44,6 +40,10 @@ export default async function BusinessPage() {
       where: { businessId: user.businessId },
     }),
   ]);
+
+  if (!business) {
+    notFound();
+  }
 
   const isOwner = user.role === "OWNER";
 

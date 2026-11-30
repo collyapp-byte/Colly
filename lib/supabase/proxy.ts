@@ -37,6 +37,22 @@ function matchesPath(pathname: string, paths: string[]): boolean {
   );
 }
 
+function hasSessionCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some(
+      ({ name }) => name.startsWith("sb-") && name.includes("-auth-token"),
+    );
+}
+
+function redirectWithCookies(url: URL, response: NextResponse): NextResponse {
+  const redirect = NextResponse.redirect(url);
+  for (const cookie of response.cookies.getAll()) {
+    redirect.cookies.set(cookie);
+  }
+  return redirect;
+}
+
 /**
  * The role the signed-in Supabase user has inside a business, or null when the
  * account has no tenant at all.
@@ -86,17 +102,19 @@ async function resolveTenantRole(authUser: {
 /**
  * Runs before every matched request (see the root `proxy.ts`).
  *
- * Four jobs:
+ * Five jobs:
  *  1. Answer `/locations/<unknown>`, `/countries/<unknown>` and `/vs/<unknown>`
  *     with a real 404 (see `isUnknownGeoRoute`) before any rendering starts.
- *  2. Refresh the Supabase session and write the rotated cookies back onto the
- *     response, so a server-rendered session stays alive. This must happen
- *     before the response is created, otherwise the refresh is lost.
- *  3. Do a cheap, optimistic redirect: signed-out visitors never reach a
- *     dashboard page, and signed-in users *with a tenant* are sent away from
- *     the legacy /login. Signed-in accounts may open /get-started to finish a
- *     profile or enroll another role, so it is never bounced here.
- *  4. Keep invited STAFF out of the owner-only settings areas
+ *  2. Skip public routes, `/get-started*`, `/chat/*` and `/api/*` entirely: no
+ *     Supabase client, no `getUser()` and no database work on those requests.
+ *  3. Do a cheap, optimistic redirect for signed-out visitors using cookie
+ *     presence alone. Authoritative checks stay in the DAL, layouts and routes.
+ *  4. Refresh the Supabase session for requests that do carry a session cookie
+ *     and copy the rotated cookies onto redirects as well as the next response.
+ *     Signed-in users *with a tenant* are sent away from the legacy /login;
+ *     signed-in accounts may open /get-started to finish a profile or enroll
+ *     another role, so it is never bounced here.
+ *  5. Keep invited STAFF out of the owner-only settings areas
  *     (`OWNER_ONLY_PATHS`: billing, AI line, team) by bouncing them to
  *     `/dashboard?denied=staff_restricted`, which the dashboard turns into a
  *     toast.
@@ -121,6 +139,27 @@ export async function updateSession(request: NextRequest) {
     notFoundUrl.pathname = NOT_FOUND_REWRITE_PATH;
     notFoundUrl.search = "";
     return NextResponse.rewrite(notFoundUrl);
+  }
+
+  const isApiRoute = pathname === "/api" || pathname.startsWith("/api/");
+  if (isApiRoute || isPublicRoute(pathname)) {
+    return response;
+  }
+
+  const isAuthPath = matchesPath(pathname, AUTH_PATHS);
+  const isAgentPublic = matchesPath(pathname, AGENT_PUBLIC_PATHS);
+  const isAgentArea = pathname === "/agents" || pathname.startsWith("/agents/");
+  const isProtected = !isAuthPath && !isAgentPublic;
+
+  function redirectToGetStarted() {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/get-started";
+    loginUrl.search = isAgentArea ? "?role=agent" : "";
+    return redirectWithCookies(loginUrl, response);
+  }
+
+  if (!hasSessionCookie(request)) {
+    return isProtected ? redirectToGetStarted() : response;
   }
 
   let supabase;
@@ -156,52 +195,31 @@ export async function updateSession(request: NextRequest) {
   }
 
   // getUser() validates the token against Supabase Auth and returns null when
-  // there is no valid session, so it doubles as the signed-in check.
+  // the cookie is stale, so it doubles as the authoritative signed-in check.
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isApiRoute = pathname.startsWith("/api");
+  if (!user) {
+    return isProtected ? redirectToGetStarted() : response;
+  }
 
-  // Leave API routes alone: they answer with 401 JSON rather than an HTML
-  // redirect, which is what fetch() callers can act on.
-  if (!isApiRoute) {
-    if (!user) {
-      const isPublic = isPublicRoute(pathname);
-      const isAgentPublic = matchesPath(pathname, AGENT_PUBLIC_PATHS);
-      const isAgentArea =
-        pathname === "/agents" || pathname.startsWith("/agents/");
+  if (
+    matchesPath(pathname, SIGNED_IN_BLOCKED_PATHS) &&
+    (await resolveTenantRole(user)) !== null
+  ) {
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = "/dashboard";
+    dashboardUrl.search = "";
+    return redirectWithCookies(dashboardUrl, response);
+  }
 
-      if (!isPublic && !isAgentPublic && !matchesPath(pathname, AUTH_PATHS)) {
-        const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = "/get-started";
-        loginUrl.search = isAgentArea ? "?role=agent" : "";
-        return NextResponse.redirect(loginUrl);
-      }
-    }
-
-    if (
-      user &&
-      matchesPath(pathname, SIGNED_IN_BLOCKED_PATHS) &&
-      (await resolveTenantRole(user)) !== null
-    ) {
-      const dashboardUrl = request.nextUrl.clone();
-      dashboardUrl.pathname = "/dashboard";
-      dashboardUrl.search = "";
-      return NextResponse.redirect(dashboardUrl);
-    }
-
-    // Team Collaboration: an invited STAFF account may use the dashboard, but
-    // not the owner's money or channel settings. The flag in the redirect target
-    // is the closest a proxy can get to a toast — the overview page raises it.
-    if (
-      user &&
-      isOwnerOnlyPath(pathname) &&
-      (await resolveTenantRole(user)) === "STAFF"
-    ) {
-      const deniedUrl = new URL(STAFF_DENIED_REDIRECT, request.nextUrl.origin);
-      return NextResponse.redirect(deniedUrl);
-    }
+  // Team Collaboration: an invited STAFF account may use the dashboard, but
+  // not the owner's money or channel settings. The flag in the redirect target
+  // is the closest a proxy can get to a toast — the overview page raises it.
+  if (isOwnerOnlyPath(pathname) && (await resolveTenantRole(user)) === "STAFF") {
+    const deniedUrl = new URL(STAFF_DENIED_REDIRECT, request.nextUrl.origin);
+    return redirectWithCookies(deniedUrl, response);
   }
 
   return response;

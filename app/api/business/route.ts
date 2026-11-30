@@ -44,21 +44,20 @@ export async function GET() {
       return unauthorized();
     }
 
-    const business = await prisma.business.findUnique({
-      where: { id: user.businessId },
-    });
+    // Onboarding checklist, surfaced as an orange dot in the sidebar and used
+    // to highlight the relevant settings card. A channel counts as connected
+    // when any channel credential is stored.
+    const [business, productsCount, faqsCount] = await Promise.all([
+      prisma.business.findUnique({
+        where: { id: user.businessId },
+      }),
+      prisma.product.count({ where: { businessId: user.businessId } }),
+      prisma.faq.count({ where: { businessId: user.businessId } }),
+    ]);
 
     if (!business) {
       return Response.json({ error: "Business not found" }, { status: 404 });
     }
-
-    // Onboarding checklist, surfaced as an orange dot in the sidebar and used
-    // to highlight the relevant settings card. A channel counts as connected
-    // when any channel credential is stored.
-    const [productsCount, faqsCount] = await Promise.all([
-      prisma.product.count({ where: { businessId: user.businessId } }),
-      prisma.faq.count({ where: { businessId: user.businessId } }),
-    ]);
 
     const pendingTasks: string[] = [];
     if (!business.telegramBotToken && !business.discordBotToken) {

@@ -20,18 +20,19 @@ export default async function BusinessTeamPage() {
   await connection();
   const user = await requireOwner();
 
-  const business = await prisma.business.findUnique({
-    where: { id: user.businessId },
-    select: { name: true },
-  });
+  const [business, teamMembers] = await Promise.all([
+    prisma.business.findUnique({
+      where: { id: user.businessId },
+      select: { name: true },
+    }),
+    prisma.teamMember.findMany({
+      where: { businessId: user.businessId },
+      orderBy: [{ createdAt: "desc" }],
+    }),
+  ]);
   if (!business) {
     notFound();
   }
-
-  const teamMembers = await prisma.teamMember.findMany({
-    where: { businessId: user.businessId },
-    orderBy: [{ createdAt: "desc" }],
-  });
 
   const owner: TeamOwnerView = {
     email: user.email,

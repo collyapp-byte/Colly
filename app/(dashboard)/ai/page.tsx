@@ -20,22 +20,6 @@ export default async function CollyAIPage() {
   await connection();
 
   const user = await requireAuth();
-  const business = await prisma.business.findUnique({
-    where: { id: user.businessId },
-    select: {
-      id: true,
-      tone: true,
-      ownerTelegramChatId: true,
-      telegramBotToken: true,
-      discordBotToken: true,
-      planCredits: true,
-      topUpCredits: true,
-      lastFreeGrantAt: true,
-      plan: true,
-      planInterval: true,
-      channel: true,
-    },
-  });
 
   // "This month" is counted from the Message table so it always matches the
   // inbox; the denormalised counters on Business are not month-scoped anymore.
@@ -43,8 +27,31 @@ export default async function CollyAIPage() {
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
 
-  const [productsCount, faqsCount, transactions, aiRepliesThisMonth, manualRepliesThisMonth] =
+  const [
+    business,
+    productsCount,
+    faqsCount,
+    transactions,
+    aiRepliesThisMonth,
+    manualRepliesThisMonth,
+  ] =
     await Promise.all([
+      prisma.business.findUnique({
+        where: { id: user.businessId },
+        select: {
+          id: true,
+          tone: true,
+          ownerTelegramChatId: true,
+          telegramBotToken: true,
+          discordBotToken: true,
+          planCredits: true,
+          topUpCredits: true,
+          lastFreeGrantAt: true,
+          plan: true,
+          planInterval: true,
+          channel: true,
+        },
+      }),
       prisma.product.count({ where: { businessId: user.businessId } }),
       prisma.faq.count({ where: { businessId: user.businessId } }),
       prisma.transaction.findMany({

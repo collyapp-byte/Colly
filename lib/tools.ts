@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { embedText, toVectorLiteral } from "@/lib/embeddings";
+import { embedTexts, toVectorLiteral } from "@/lib/embeddings";
 import { translatePidgin } from "@/lib/pidgin-translate";
 import { debugLog } from "@/lib/logger";
 import {
@@ -198,18 +198,16 @@ type FaqVectorRow = {
 };
 
 /**
- * Embed `query` and return the closest product rows, most similar first.
+ * Rank products against an already-embedded query literal, most similar first.
  *
  * Rows whose cosine similarity is at or below `SIMILARITY_THRESHOLD` are
- * dropped. Throws if embedding or the query fails, so the caller can fall back
- * to keyword search.
+ * dropped. Throws if the query fails, so the caller can fall back to keyword
+ * search.
  */
 async function semanticSearchProducts(
   businessId: string,
-  query: string,
+  literal: string,
 ): Promise<ScoredProductMatch[]> {
-  const literal = toVectorLiteral(await embedText(query, "retrieval.query"));
-
   const rows = await prisma.$queryRaw<ProductVectorRow[]>`
     SELECT "id", "name", "price", "stock", "description", "images",
            1 - ("embedding" <=> ${literal}::vector) AS "similarity"
@@ -239,11 +237,9 @@ async function semanticSearchProducts(
  */
 async function semanticFindSimilarProducts(
   businessId: string,
-  query: string,
+  literal: string,
   limit: number,
 ): Promise<ProductMatch[]> {
-  const literal = toVectorLiteral(await embedText(query, "retrieval.query"));
-
   const rows = await prisma.$queryRaw<ProductVectorRow[]>`
     SELECT "id", "name", "price", "stock", "description", "images",
            1 - ("embedding" <=> ${literal}::vector) AS "similarity"
@@ -266,16 +262,14 @@ async function semanticFindSimilarProducts(
 }
 
 /**
- * Embed `query` and return the closest FAQ rows, most similar first.
+ * Rank FAQ rows against an already-embedded query literal, most similar first.
  *
  * Same shape and threshold behaviour as `semanticSearchProducts`.
  */
 async function semanticSearchFAQs(
   businessId: string,
-  query: string,
+  literal: string,
 ): Promise<FaqMatch[]> {
-  const literal = toVectorLiteral(await embedText(query, "retrieval.query"));
-
   const rows = await prisma.$queryRaw<FaqVectorRow[]>`
     SELECT "id", "question", "answer", "category",
            1 - ("embedding" <=> ${literal}::vector) AS "similarity"
@@ -336,18 +330,24 @@ function buildEmbeddingTexts(query: string): string[] {
 
 /**
  * Semantic product search over several query texts, merged in order and
- * de-duplicated by id, capped at `MAX_RESULTS`.
+ * de-duplicated by id, capped at `MAX_RESULTS`. All texts are embedded in one
+ * Jina request and the resulting vector queries run together.
  */
 async function semanticSearchProductsMerged(
   businessId: string,
   texts: string[],
 ): Promise<ScoredProductMatch[]> {
+  const literals = (await embedTexts(texts, "retrieval.query")).map(
+    toVectorLiteral,
+  );
+  const results = await Promise.all(
+    literals.map((literal) => semanticSearchProducts(businessId, literal)),
+  );
+
   const matches: ScoredProductMatch[] = [];
   const seen = new Set<string>();
 
-  for (const text of texts) {
-    const found = await semanticSearchProducts(businessId, text);
-
+  for (const found of results) {
     for (const match of found) {
       if (!seen.has(match.id)) {
         seen.add(match.id);
@@ -367,12 +367,17 @@ async function semanticSearchFAQsMerged(
   businessId: string,
   texts: string[],
 ): Promise<FaqMatch[]> {
+  const literals = (await embedTexts(texts, "retrieval.query")).map(
+    toVectorLiteral,
+  );
+  const results = await Promise.all(
+    literals.map((literal) => semanticSearchFAQs(businessId, literal)),
+  );
+
   const matches: FaqMatch[] = [];
   const seen = new Set<string>();
 
-  for (const text of texts) {
-    const found = await semanticSearchFAQs(businessId, text);
-
+  for (const found of results) {
     for (const match of found) {
       if (!seen.has(match.id)) {
         seen.add(match.id);
@@ -639,9 +644,16 @@ export async function findSimilarProducts(
   const seen = new Set<string>();
 
   try {
-    for (const text of texts) {
-      const found = await semanticFindSimilarProducts(businessId, text, limit);
+    const literals = (await embedTexts(texts, "retrieval.query")).map(
+      toVectorLiteral,
+    );
+    const results = await Promise.all(
+      literals.map((literal) =>
+        semanticFindSimilarProducts(businessId, literal, limit),
+      ),
+    );
 
+    for (const found of results) {
       for (const match of found) {
         if (!seen.has(match.id)) {
           seen.add(match.id);

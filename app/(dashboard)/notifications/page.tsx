@@ -19,28 +19,30 @@ export default async function NotificationsPage() {
 
   const user = await requireAuth();
 
-  // Opening the page clears the unread bell badge.
-  await prisma.business.update({
-    where: { id: user.businessId },
-    data: { lastNotificationsReadAt: new Date() },
-  });
-
-  const rows = await prisma.conversation.findMany({
-    where: {
-      businessId: user.businessId,
-      escalatedAt: { not: null },
-      status: { not: "CLOSED" },
-    },
-    orderBy: { escalatedAt: "desc" },
-    include: {
-      customer: { select: { name: true, phone: true } },
-      messages: {
-        where: { sender: "customer" },
-        orderBy: { createdAt: "desc" },
-        take: 1,
+  // Opening the page clears the unread bell badge; the pending escalations are
+  // independent of that write, so both round trips run together.
+  const [, rows] = await Promise.all([
+    prisma.business.update({
+      where: { id: user.businessId },
+      data: { lastNotificationsReadAt: new Date() },
+    }),
+    prisma.conversation.findMany({
+      where: {
+        businessId: user.businessId,
+        escalatedAt: { not: null },
+        status: { not: "CLOSED" },
       },
-    },
-  });
+      orderBy: { escalatedAt: "desc" },
+      include: {
+        customer: { select: { name: true, phone: true } },
+        messages: {
+          where: { sender: "customer" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
+      },
+    }),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-3xl">

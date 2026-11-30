@@ -48,10 +48,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const data = (await verifyTransaction(reference)) as VerifyData;
-    const transaction = await prisma.transaction.findFirst({
-      where: { reference, businessId: user.businessId },
-    });
+    const [verified, transaction, initialWallet] = await Promise.all([
+      verifyTransaction(reference),
+      prisma.transaction.findFirst({
+        where: { reference, businessId: user.businessId },
+      }),
+      getWallet(user.businessId),
+    ]);
+    const data = verified as VerifyData;
 
     if (!transaction) {
       return Response.json(
@@ -61,7 +65,7 @@ export async function POST(request: Request) {
     }
 
     let plan = transaction.plan;
-    let wallet = await getWallet(user.businessId);
+    let wallet = initialWallet;
 
     // Already fulfilled (e.g. the webhook beat this browser callback): the
     // payment is confirmed, so report success without re-applying anything.

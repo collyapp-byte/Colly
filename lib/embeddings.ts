@@ -19,52 +19,75 @@ const API_URL = "https://api.jina.ai/v1/embeddings";
  */
 export const EMBEDDING_DIMENSIONS = 1024;
 
+type EmbeddingTask = "retrieval.query" | "retrieval.passage";
+
 /**
- * Pull the embedding out of Jina's response shape:
+ * Pull the embeddings out of Jina's response shape:
  * `{ data: [{ embedding: [1024 floats], index: 0 }], usage: { ... } }`.
  *
- * Returns null when the payload isn't a usable vector.
+ * The `index` field keeps the vectors in the same order as the inputs even if
+ * Jina returns them out of order. Returns null when any vector is unusable.
  */
-function extractVector(payload: unknown): number[] | null {
+function extractVectors(payload: unknown, count: number): number[][] | null {
   if (!payload || typeof payload !== "object") {
     return null;
   }
 
   const data = (payload as { data?: unknown }).data;
-  if (!Array.isArray(data) || data.length === 0) {
+  if (!Array.isArray(data) || data.length !== count) {
     return null;
   }
 
-  const first = data[0];
-  if (!first || typeof first !== "object") {
-    return null;
+  const vectors: Array<number[] | undefined> = new Array(count);
+  for (const entry of data) {
+    if (!entry || typeof entry !== "object") {
+      return null;
+    }
+
+    const embedding = (entry as { embedding?: unknown }).embedding;
+    if (!Array.isArray(embedding) || typeof embedding[0] !== "number") {
+      return null;
+    }
+
+    const index = (entry as { index?: unknown }).index;
+    const position =
+      typeof index === "number" &&
+      Number.isInteger(index) &&
+      index >= 0 &&
+      index < count
+        ? index
+        : vectors.findIndex((vector) => vector === undefined);
+    if (position < 0 || vectors[position] !== undefined) {
+      return null;
+    }
+
+    vectors[position] = embedding as number[];
   }
 
-  const embedding = (first as { embedding?: unknown }).embedding;
-  if (!Array.isArray(embedding) || typeof embedding[0] !== "number") {
-    return null;
-  }
-
-  return embedding as number[];
+  return vectors.every((vector): vector is number[] => vector !== undefined)
+    ? vectors
+    : null;
 }
 
 /**
- * Embed a single string into an `EMBEDDING_DIMENSIONS`-long vector.
+ * Embed several strings in one Jina request, preserving input order.
  *
  * `task` selects Jina's task-specific adapter: index passages with
  * "retrieval.passage" (the default) and search with "retrieval.query", so a
  * query is embedded to the same space as the passages it should match.
  *
  * Throws a clear error when the API key is missing, the request fails, or the
- * response is not a usable vector, so callers can fall back to keyword search.
+ * response is not usable, so callers can fall back to keyword search.
  */
-export async function embedText(
-  text: string,
-  task: "retrieval.query" | "retrieval.passage" = "retrieval.passage",
-): Promise<number[]> {
-  const input = text.trim();
-
-  if (!input) {
+export async function embedTexts(
+  texts: string[],
+  task: EmbeddingTask = "retrieval.passage",
+): Promise<number[][]> {
+  const inputs = texts.map((text) => text.trim());
+  if (inputs.length === 0) {
+    throw new Error("Cannot embed an empty list of texts");
+  }
+  if (inputs.some((input) => !input)) {
     throw new Error("Cannot embed empty text");
   }
 
@@ -86,7 +109,7 @@ export async function embedText(
       },
       body: JSON.stringify({
         model: MODEL,
-        input: [input],
+        input: inputs,
         dimensions: EMBEDDING_DIMENSIONS,
         task,
       }),
@@ -124,20 +147,33 @@ export async function embedText(
   }
 
   const payload: unknown = await response.json();
-  const vector = extractVector(payload);
+  const vectors = extractVectors(payload, inputs.length);
 
-  if (!vector) {
+  if (!vectors) {
     throw new Error(
       "Jina embeddings API returned an unexpected response (no vector).",
     );
   }
 
-  if (vector.length !== EMBEDDING_DIMENSIONS) {
-    throw new Error(
-      `Embedding has ${vector.length} dimensions, expected ${EMBEDDING_DIMENSIONS}.`,
-    );
+  for (const vector of vectors) {
+    if (vector.length !== EMBEDDING_DIMENSIONS) {
+      throw new Error(
+        `Embedding has ${vector.length} dimensions, expected ${EMBEDDING_DIMENSIONS}.`,
+      );
+    }
   }
 
+  return vectors;
+}
+
+/**
+ * Embed a single string into an `EMBEDDING_DIMENSIONS`-long vector.
+ */
+export async function embedText(
+  text: string,
+  task: EmbeddingTask = "retrieval.passage",
+): Promise<number[]> {
+  const [vector] = await embedTexts([text], task);
   return vector;
 }
 
