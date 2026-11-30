@@ -5,15 +5,22 @@
 //
 // Extensions are database-level objects, not Prisma models, so this cannot be
 // expressed as a Prisma migration. We run the DDL through Prisma's raw query
-// API using the same DATABASE_URL the app uses.
+// API on DIRECT_URL (falling back to DATABASE_URL), never on a transaction
+// pooler.
 
 require("dotenv/config");
 
 const { PrismaClient } = require("@prisma/client");
 
-const prisma = new PrismaClient();
+const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
+const prisma = databaseUrl
+  ? new PrismaClient({ datasources: { db: { url: databaseUrl } } })
+  : null;
 
 async function main() {
+  if (!prisma) {
+    throw new Error("Set DIRECT_URL or DATABASE_URL before running enable-pgvector.cjs");
+  }
   console.log("Enabling pgvector extension...");
   await prisma.$executeRawUnsafe("CREATE EXTENSION IF NOT EXISTS vector;");
 
@@ -29,5 +36,5 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    await prisma?.$disconnect();
   });

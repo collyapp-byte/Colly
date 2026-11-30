@@ -1,10 +1,9 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,6 +13,10 @@ import {
 } from "lucide-react";
 import { useAgentData } from "@/components/agents/use-agent-data";
 import type { AgentLessonResponse } from "@/lib/agents-types";
+
+const LessonMarkdown = dynamic(() => import("@/components/agents/lesson-markdown"), {
+  loading: () => <LessonMarkdownFallback />,
+});
 
 /** Turns a YouTube URL (watch, youtu.be or embed) into a privacy-enhanced embed. */
 function toEmbedUrl(url: string): string | null {
@@ -142,9 +145,7 @@ function LessonDetail() {
         )}
 
         <div className="agent-markdown mt-6">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {lesson.bodyMarkdown}
-          </ReactMarkdown>
+          <LessonMarkdown>{lesson.bodyMarkdown}</LessonMarkdown>
         </div>
       </div>
 
@@ -210,6 +211,16 @@ function LessonFallback() {
     <div className="mx-auto w-full max-w-3xl">
       <div className="mb-4 h-4 w-32 animate-pulse rounded bg-gray-200" />
       <div className="h-[420px] animate-pulse rounded-xl bg-gray-100" />
+    </div>
+  );
+}
+
+function LessonMarkdownFallback() {
+  return (
+    <div className="space-y-3 py-1" aria-hidden>
+      <div className="h-3 w-4/5 animate-pulse rounded bg-gray-100" />
+      <div className="h-3 w-full animate-pulse rounded bg-gray-100" />
+      <div className="h-3 w-11/12 animate-pulse rounded bg-gray-100" />
     </div>
   );
 }

@@ -51,11 +51,18 @@ const AGENT_WORKSPACE_LINKS = [
   { label: "Your account", href: "/agents/dashboard", icon: User },
 ];
 
+export type AgentSidebarInfo = {
+  fullName: string;
+  agentNumber: string;
+};
+
 export function AgentSidebar({
+  agent,
   onClose,
   collapsed = false,
   onToggleCollapse,
 }: {
+  agent: AgentSidebarInfo;
   onClose?: () => void;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
@@ -66,29 +73,7 @@ export function AgentSidebar({
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [muted, setMuted] = useState(false);
-  const [agentInfo, setAgentInfo] = useState<{
-    fullName: string;
-    agentNumber: string;
-  } | null>(null);
   const { isDark, toggleTheme } = useTheme();
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/agents/me")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { agent?: { fullName: string; agentNumber: string } } | null) => {
-        if (active && data?.agent) {
-          setAgentInfo({
-            fullName: data.agent.fullName,
-            agentNumber: data.agent.agentNumber,
-          });
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -119,7 +104,7 @@ export function AgentSidebar({
     onClose?.();
   }
 
-  const name = agentInfo?.fullName || "Colly Agent";
+  const name = agent.fullName || "Colly Agent";
   const initial = name.trim().charAt(0).toUpperCase() || "A";
   const searchResults = useMemo(
     () =>
@@ -261,7 +246,7 @@ export function AgentSidebar({
         onClose={() => setSwitcherOpen(false)}
         name={name}
         role="AGENT"
-        agentNumber={agentInfo?.agentNumber}
+        agentNumber={agent.agentNumber}
       />
       <WorkspaceDrawer
         open={workspaceOpen}

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Lottie } from "@/components/ui/lottie";
-import { ArrowRight, TriangleAlert } from "lucide-react";
+import { ArrowRight, BookOpen, TriangleAlert } from "lucide-react";
 import { useAgentData } from "@/components/agents/use-agent-data";
 import { CourseBadge } from "@/components/agents/course-badge";
 import { isCourseSlug } from "@/lib/course-badge-meta";
@@ -45,7 +44,9 @@ export default function AgentTrainingPage() {
     <div className="flex flex-col gap-5">
       <div>
         <div className="flex items-center gap-4">
-          <div className="h-16 w-16 shrink-0"><Lottie src="/book-loading.json" /></div>
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-colly/10 text-colly">
+            <BookOpen className="h-7 w-7" aria-hidden />
+          </div>
           <h1 className="font-display text-2xl text-gray-900">Training</h1>
         </div>
         <p className="mt-1 text-sm text-gray-500">
@@ -56,7 +57,9 @@ export default function AgentTrainingPage() {
 
       {data.courses.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-panel-border bg-white py-12 px-4 text-center">
-          <div className="h-40 w-40 mb-2"><Lottie src="/book-loading.json" /></div>
+          <div className="mb-2 flex h-40 w-40 items-center justify-center rounded-full bg-colly/5 text-colly/40">
+            <BookOpen className="h-16 w-16" aria-hidden />
+          </div>
           <p className="text-sm text-gray-500">No courses available yet. Check back soon.</p>
         </div>
       ) : (

@@ -38,7 +38,10 @@ export default async function AgentsLayout({ children }: { children: React.React
   const agent = await requireAgent();
 
   return (
-    <AgentShell agentBadge={<AgentBadge agent={agent} />}>
+    <AgentShell
+      agent={{ fullName: agent.fullName, agentNumber: agent.agentNumber }}
+      agentBadge={<AgentBadge agent={agent} />}
+    >
       {children}
       <Footer />
     </AgentShell>

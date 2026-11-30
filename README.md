@@ -38,6 +38,11 @@ npm run seed                # demo tenant + academy content (never against produ
 npm run dev                 # http://localhost:3000
 ```
 
+For Supabase transaction pooling, keep `DATABASE_URL` on the pooler and append
+`?pgbouncer=true&connection_limit=1&pool_timeout=30` (use `&` if the URL already has
+query params). `DIRECT_URL` stays the direct, non-pooled connection used by migrations
+and pgvector DDL; leave those params off it.
+
 Sign up with `demo@colly.test` to claim the seeded "ABC Electronics" tenant, or create
 a fresh account — new accounts start on the permanent Free plan (80 credits / 30 days).
 

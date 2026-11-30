@@ -53,6 +53,21 @@ test("migrations bypass the connection pooler", () => {
   assert.match(source(".env.example"), /^DIRECT_URL=/m);
 });
 
+test("runtime pooling params are documented on DATABASE_URL only", () => {
+  const env = source(".env.example");
+  for (const param of ["connection_limit", "pool_timeout", "pgbouncer"]) {
+    assert.ok(env.includes(param), `.env.example must document ${param}`);
+  }
+  assert.ok(env.includes("to DATABASE_URL"));
+  assert.ok(env.includes("Do not put those params on DIRECT_URL"));
+});
+
+test("pgvector DDL uses DIRECT_URL before DATABASE_URL", () => {
+  const script = source("scripts/enable-pgvector.cjs");
+  assert.ok(script.includes("process.env.DIRECT_URL || process.env.DATABASE_URL"));
+  assert.ok(script.includes("datasources: { db: { url: databaseUrl } }"));
+});
+
 test("the Jiji drop is re-runnable, so a build can never abort on it", () => {
   const drop = sql(
     "prisma/migrations/20261107000000_drop_jiji_integration/migration.sql",
