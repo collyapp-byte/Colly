@@ -72,11 +72,13 @@ export type AgentSidebarInfo = {
 
 export function AgentSidebar({
   agent,
+  hasBusiness = false,
   onClose,
   collapsed = false,
   onToggleCollapse,
 }: {
   agent: AgentSidebarInfo;
+  hasBusiness?: boolean;
   onClose?: () => void;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
@@ -257,6 +259,8 @@ export function AgentSidebar({
         onClose={() => setSwitcherOpen(false)}
         name={name}
         role="AGENT"
+        businessName="Business workspace"
+        hasBusiness={hasBusiness}
         agentNumber={agent.agentNumber}
       />
       <WorkspaceDrawer

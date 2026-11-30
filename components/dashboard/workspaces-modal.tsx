@@ -3,8 +3,9 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Check, Plus, X } from "lucide-react";
+import { workspaceAction, type WorkspaceRole } from "@/lib/nav";
 
-type Role = "BUSINESS" | "AGENT";
+type Role = WorkspaceRole;
 
 type WorkspacesModalProps = {
   open: boolean;
@@ -14,6 +15,8 @@ type WorkspacesModalProps = {
   role: Role;
   businessName?: string;
   agentNumber?: string;
+  hasBusiness?: boolean;
+  businessHref?: string;
   hasAgent?: boolean;
   agentHref?: string;
 };
@@ -35,6 +38,8 @@ export function WorkspacesModal({
   role,
   businessName,
   agentNumber,
+  hasBusiness = false,
+  businessHref = "/dashboard",
   hasAgent = false,
   agentHref = "/agents/dashboard",
 }: WorkspacesModalProps) {
@@ -60,6 +65,8 @@ export function WorkspacesModal({
 
   const businessActive = role === "BUSINESS";
   const agentActive = role === "AGENT";
+  const businessAction = workspaceAction("BUSINESS", hasBusiness, businessHref);
+  const agentAction = workspaceAction("AGENT", hasAgent, agentHref);
 
   return (
     <div
@@ -125,6 +132,14 @@ export function WorkspacesModal({
                 <Check className="h-3.5 w-3.5" aria-hidden />
                 <span className="sr-only">Active workspace</span>
               </span>
+            ) : !businessAction.enrol ? (
+              <Link
+                href={businessHref}
+                onClick={onClose}
+                className="rounded-full border border-card-border px-2.5 py-1 text-[11px] font-semibold text-main transition-all duration-250 hover:bg-surface-muted active:scale-[0.97]"
+              >
+                Switch
+              </Link>
             ) : (
               <Link
                 href="/get-started/role?role=business"
@@ -157,7 +172,7 @@ export function WorkspacesModal({
                 <Check className="h-3.5 w-3.5" aria-hidden />
                 <span className="sr-only">Active workspace</span>
               </span>
-            ) : hasAgent ? (
+            ) : !agentAction.enrol ? (
               <Link
                 href={agentHref}
                 onClick={onClose}
@@ -180,7 +195,9 @@ export function WorkspacesModal({
         <p className="mt-4 text-center text-[11.5px] text-hint">
           {role === "BUSINESS" && hasAgent
             ? "Switching keeps your business workspace open."
-            : "One account can hold both roles. Enrolling keeps your current workspace."}
+            : role === "AGENT" && hasBusiness
+              ? "Switching keeps your agent workspace open."
+              : "One account can hold both roles. Enrolling keeps your current workspace."}
         </p>
       </div>
     </div>

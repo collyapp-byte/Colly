@@ -32,6 +32,38 @@ export type AuthUser = {
 type SupabaseUser = { id: string; email: string | null };
 
 /**
+ * Matches a business-owner workspace for the signed-in account. The mirror of
+ * `agentProfileWhere()` in lib/agent-auth.ts: an auth id wins, with a
+ * case-insensitive email fallback for rows created before the link existed.
+ */
+export function businessProfileWhere(
+  supabaseUserId: string | null,
+  email?: string | null,
+) {
+  return {
+    OR: [
+      ...(supabaseUserId ? [{ supabaseUserId }] : []),
+      ...(email
+        ? [{ email: { equals: email, mode: "insensitive" as const } }]
+        : []),
+    ],
+  };
+}
+
+export async function hasBusinessProfile(
+  supabaseUserId: string | null,
+  email?: string | null,
+): Promise<boolean> {
+  if (!supabaseUserId && !email) return false;
+
+  const row = await prisma.user.findFirst({
+    where: businessProfileWhere(supabaseUserId, email),
+    select: { id: true },
+  });
+  return Boolean(row);
+}
+
+/**
  * Reads the Supabase session for the current request.
  * Returns null when nobody is signed in.
  *
@@ -69,7 +101,10 @@ async function loadOwner(authUser: SupabaseUser): Promise<AuthUser | null> {
 
   if (!row && authUser.email) {
     const unclaimed = await prisma.user.findFirst({
-      where: { email: authUser.email, supabaseUserId: null },
+      where: {
+        email: { equals: authUser.email, mode: "insensitive" },
+        supabaseUserId: null,
+      },
       include,
     });
 

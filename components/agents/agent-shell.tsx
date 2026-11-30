@@ -18,6 +18,8 @@ const TITLES: Record<string, string> = {
 type AgentShellProps = {
   agent: AgentSidebarInfo;
   agentBadge?: ReactNode;
+  /** A User/Business profile for this account exists: show Switch, not Enrol. */
+  hasBusiness?: boolean;
   children: ReactNode;
 };
 
@@ -25,7 +27,12 @@ type AgentShellProps = {
  * Chrome for the signed-in agent area: fixed sidebar on desktop, a drawer on
  * mobile, and a top bar showing the agent's ID and certification status.
  */
-export function AgentShell({ agent, agentBadge, children }: AgentShellProps) {
+export function AgentShell({
+  agent,
+  agentBadge,
+  hasBusiness = false,
+  children,
+}: AgentShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -110,7 +117,11 @@ export function AgentShell({ agent, agentBadge, children }: AgentShellProps) {
             tabIndex={-1}
             className="absolute inset-y-0 left-0 w-[260px] max-w-[85vw] overflow-hidden rounded-r-2xl border-r border-card-border bg-card-surface shadow-card-hover transition-all duration-250 focus:outline-none"
           >
-            <AgentSidebar agent={agent} onClose={() => setMobileNavOpen(false)} />
+            <AgentSidebar
+              agent={agent}
+              hasBusiness={hasBusiness}
+              onClose={() => setMobileNavOpen(false)}
+            />
           </div>
         </div>
       )}
@@ -122,11 +133,7 @@ export function AgentShell({ agent, agentBadge, children }: AgentShellProps) {
             sidebarCollapsed ? "md:w-[76px]" : "md:w-64"
           }`}
         >
-          <AgentSidebar
-            agent={agent}
-            collapsed={sidebarCollapsed}
-            onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
-          />
+          <AgentSidebar agent={agent} hasBusiness={hasBusiness} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((value) => !value)} />
         </aside>
 
         {/* Right column */}

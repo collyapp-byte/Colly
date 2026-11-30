@@ -333,3 +333,40 @@ export function filterSearchPages(
     );
   });
 }
+
+export type WorkspaceRole = "BUSINESS" | "AGENT";
+
+export type WorkspaceAction = {
+  label: "Switch" | "Enrol";
+  href: string;
+  enrol: boolean;
+};
+
+const WORKSPACE_SWITCH_HREFS: Record<WorkspaceRole, string> = {
+  BUSINESS: "/dashboard",
+  AGENT: "/agents/dashboard",
+};
+
+const WORKSPACE_ENROL_HREFS: Record<WorkspaceRole, string> = {
+  BUSINESS: "/get-started/role?role=business",
+  AGENT: "/get-started/role?role=agent",
+};
+
+/**
+ * The action on an inactive workspace card. `role` names that card's workspace
+ * (BUSINESS on /agents, AGENT on /dashboard), `hasProfile` says whether the
+ * signed-in identity already owns it.
+ *
+ * An existing profile is a plain Switch straight to that workspace — no
+ * signup, so no new row is created. Only a missing profile offers Enrol. The
+ * same rule applies in both directions.
+ */
+export function workspaceAction(
+  role: WorkspaceRole,
+  hasProfile: boolean,
+  switchHref: string = WORKSPACE_SWITCH_HREFS[role],
+): WorkspaceAction {
+  return hasProfile
+    ? { label: "Switch", href: switchHref, enrol: false }
+    : { label: "Enrol", href: WORKSPACE_ENROL_HREFS[role], enrol: true };
+}

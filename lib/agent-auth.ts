@@ -68,7 +68,10 @@ async function loadAgent(authUser: SupabaseUser): Promise<Agent | null> {
 
   if (!row && authUser.email) {
     const unclaimed = await prisma.agent.findFirst({
-      where: { email: authUser.email, supabaseUserId: null },
+      where: {
+        email: { equals: authUser.email, mode: "insensitive" },
+        supabaseUserId: null,
+      },
     });
 
     if (unclaimed) {

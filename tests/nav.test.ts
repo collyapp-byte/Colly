@@ -9,6 +9,7 @@ import {
   BUSINESS_SEARCH_PAGES,
   filterSearchPages,
   isActiveNavPath,
+  workspaceAction,
 } from "../lib/nav";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -272,27 +273,74 @@ test("both sidebars use the shared search index instead of label-only filtering"
   }
 });
 
-test("an owner with an Agent workspace gets a Switch action", () => {
-  const modal = source("components/dashboard/workspaces-modal.tsx");
-  const layout = source("app/(dashboard)/layout.tsx");
-  const shell = source("components/dashboard/dashboard-shell.tsx");
-  const sidebar = source("components/dashboard/sidebar.tsx");
-  const auth = source("lib/agent-auth.ts");
+test("workspace cards switch to an existing profile in both directions", () => {
+  // The agent card is the inactive one on /dashboard.
+  assert.deepEqual(workspaceAction("AGENT", true), {
+    label: "Switch",
+    href: "/agents/dashboard",
+    enrol: false,
+  });
+  assert.deepEqual(workspaceAction("AGENT", false), {
+    label: "Enrol",
+    href: "/get-started/role?role=agent",
+    enrol: true,
+  });
 
+  // The business card is the inactive one on /agents.
+  assert.deepEqual(workspaceAction("BUSINESS", true), {
+    label: "Switch",
+    href: "/dashboard",
+    enrol: false,
+  });
+  assert.deepEqual(workspaceAction("BUSINESS", false), {
+    label: "Enrol",
+    href: "/get-started/role?role=business",
+    enrol: true,
+  });
+});
+
+test("both workspace directions detect the signed-in identity's profiles", () => {
+  const modal = source("components/dashboard/workspaces-modal.tsx");
+  const dashboardLayout = source("app/(dashboard)/layout.tsx");
+  const dashboardShell = source("components/dashboard/dashboard-shell.tsx");
+  const dashboardSidebar = source("components/dashboard/sidebar.tsx");
+  const agentsLayout = source("app/(agents)/layout.tsx");
+  const agentShell = source("components/agents/agent-shell.tsx");
+  const agentSidebar = source("components/agents/agent-sidebar.tsx");
+  const auth = source("lib/auth.ts");
+  const agentAuth = source("lib/agent-auth.ts");
+
+  assert.match(modal, />\s*Switch\s*</);
+  assert.match(modal, /\) : !businessAction\.enrol \? \(/);
+  assert.match(modal, /\) : !agentAction\.enrol \? \(/);
+
+  // Dashboard view -> agent card: hasAgentProfile drives Switch.
   assert.match(modal, /hasAgent\?: boolean/);
   assert.match(modal, /agentHref\?: string/);
   assert.match(modal, /href=\{agentHref\}/);
-  assert.match(modal, />\s*Switch\s*</);
   assert.match(modal, /get-started\/role\?role=agent/);
-
-  assert.match(auth, /supabaseUserId \},/);
-  assert.match(auth, /mode: "insensitive" as const/);
+  assert.match(agentAuth, /mode: "insensitive" as const/);
   assert.match(
-    layout,
+    dashboardLayout,
     /hasAgentProfile\(user\.supabaseUserId, user\.email\)/,
   );
-  assert.match(shell, /hasAgent=\{hasAgent\}/);
-  assert.match(sidebar, /hasAgent=\{agentProfileAvailable\}/);
+  assert.match(dashboardShell, /hasAgent=\{hasAgent\}/);
+  assert.match(dashboardSidebar, /hasAgent=\{agentProfileAvailable\}/);
+
+  // Agent view -> business card: hasBusinessProfile drives Switch.
+  assert.match(modal, /hasBusiness\?: boolean/);
+  assert.match(modal, /businessHref\?: string/);
+  assert.match(modal, /href=\{businessHref\}/);
+  assert.match(modal, /get-started\/role\?role=business/);
+  assert.match(auth, /export function businessProfileWhere\(/);
+  assert.match(auth, /export async function hasBusinessProfile\(/);
+  assert.match(auth, /mode: "insensitive" as const/);
+  assert.match(
+    agentsLayout,
+    /hasBusinessProfile\(agent\.supabaseUserId, agent\.email\)/,
+  );
+  assert.match(agentShell, /hasBusiness=\{hasBusiness\}/);
+  assert.match(agentSidebar, /hasBusiness=\{hasBusiness\}/);
 });
 
 test("the trial banner is business-only", () => {

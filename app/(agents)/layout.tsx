@@ -4,6 +4,7 @@ import { AgentShell } from "@/components/agents/agent-shell";
 import { AgentBadge } from "@/components/agents/agent-badge";
 import { Footer } from "@/components/ui/footer";
 import { requireAgent } from "@/lib/agent-auth";
+import { hasBusinessProfile } from "@/lib/auth";
 
 /*
  * Same constraint as the business dashboard layout: `next.config.ts` turns on
@@ -36,11 +37,16 @@ export default async function AgentsLayout({ children }: { children: React.React
   await connection();
 
   const agent = await requireAgent();
+  // The same identity check the dashboard uses for the agent card, in reverse:
+  // a User row linked by auth id or case-insensitive email is an existing
+  // business workspace, so the switcher offers Switch instead of enrolment.
+  const hasBusiness = await hasBusinessProfile(agent.supabaseUserId, agent.email);
 
   return (
     <AgentShell
       agent={{ fullName: agent.fullName, agentNumber: agent.agentNumber }}
       agentBadge={<AgentBadge agent={agent} />}
+      hasBusiness={hasBusiness}
     >
       {children}
       <Footer />
