@@ -4,9 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
+  BookOpen,
+  Bot,
   Cable,
   Calendar,
   ChevronDown,
+  CreditCard,
   LayoutGrid,
   LogOut,
   MessageSquare,
@@ -14,6 +18,7 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
+  QrCode,
   Search,
   Settings,
   ShoppingCart,
@@ -26,7 +31,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { logout } from "@/lib/auth-actions";
-import { isActiveNavPath } from "@/lib/nav";
+import {
+  BUSINESS_SEARCH_PAGES,
+  filterSearchPages,
+  isActiveNavPath,
+} from "@/lib/nav";
 import { useTheme } from "@/components/theme/theme-circle-transition";
 import { WorkspacesModal } from "@/components/dashboard/workspaces-modal";
 import { WorkspaceDrawer } from "@/components/dashboard/workspace-drawer";
@@ -48,7 +57,26 @@ const TOOL_ITEMS: NavItem[] = [
   { label: "Sales & invoices", href: "/sales", icon: ShoppingCart },
   { label: "Products", href: "/products", icon: Package },
   { label: "Bookings", href: "/bookings", icon: Calendar },
+  { label: "Find an agent", href: "/find-an-agent", icon: Users },
 ];
+
+const SEARCH_ICONS: Record<string, LucideIcon> = {
+  Bell,
+  BookOpen,
+  Bot,
+  Cable,
+  Calendar,
+  CreditCard,
+  LayoutGrid,
+  MessageSquare,
+  Package,
+  QrCode,
+  Search,
+  Settings,
+  ShoppingCart,
+  User,
+  Users,
+};
 
 type SidebarProps = {
   ownerName?: string;
@@ -58,6 +86,7 @@ type SidebarProps = {
   hasNoProducts?: boolean;
   hasNoFaqs?: boolean;
   hasNoChannels?: boolean;
+  hasAgent?: boolean;
   isOwner?: boolean;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
@@ -68,6 +97,7 @@ export function Sidebar({
   ownerEmail,
   businessName,
   onClose,
+  hasAgent,
   isOwner = true,
   collapsed = false,
   onToggleCollapse,
@@ -80,23 +110,33 @@ export function Sidebar({
   const [muted, setMuted] = useState(false);
   const [accountName, setAccountName] = useState(ownerName ?? "");
   const [accountEmail, setAccountEmail] = useState(ownerEmail ?? "");
+  const [agentProfileAvailable, setAgentProfileAvailable] = useState(hasAgent ?? false);
   const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
-    if (ownerName && ownerEmail) return;
+    if (ownerName && ownerEmail && hasAgent !== undefined) return;
     let active = true;
     fetch("/api/business")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { ownerEmail?: string; ownerName?: string } | null) => {
-        if (!active || !data) return;
-        if (data.ownerEmail) setAccountEmail(data.ownerEmail);
-        if (data.ownerName) setAccountName(data.ownerName);
-      })
+      .then(
+        (data: {
+          ownerEmail?: string;
+          ownerName?: string;
+          hasAgent?: boolean;
+        } | null) => {
+          if (!active || !data) return;
+          if (data.ownerEmail) setAccountEmail(data.ownerEmail);
+          if (data.ownerName) setAccountName(data.ownerName);
+          if (typeof data.hasAgent === "boolean") {
+            setAgentProfileAvailable(data.hasAgent);
+          }
+        },
+      )
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [ownerEmail, ownerName]);
+  }, [hasAgent, ownerEmail, ownerName]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -131,9 +171,9 @@ export function Sidebar({
   const displayName = accountName || businessName || "Colly";
   const initial = displayName.trim().charAt(0).toUpperCase() || "C";
 
-  const allTools = useMemo(() => [...NAV_ITEMS, ...TOOL_ITEMS], []);
-  const searchResults = allTools.filter((item) =>
-    item.label.toLowerCase().includes(search.trim().toLowerCase()),
+  const searchResults = useMemo(
+    () => filterSearchPages(BUSINESS_SEARCH_PAGES, search),
+    [search],
   );
 
   return (
@@ -306,6 +346,7 @@ export function Sidebar({
         email={accountEmail}
         role="BUSINESS"
         businessName={businessName || displayName}
+        hasAgent={agentProfileAvailable}
       />
       <WorkspaceDrawer open={workspaceOpen} onClose={() => setWorkspaceOpen(false)} />
 
@@ -347,10 +388,10 @@ export function Sidebar({
                 </p>
               )}
               {searchResults.map((item) => {
-                const Icon = item.icon;
+                const Icon = SEARCH_ICONS[item.icon] ?? Search;
                 return (
                   <Link
-                    key={item.href}
+                    key={`${item.href}:${item.label}`}
                     href={item.href}
                     onClick={() => {
                       setSearchOpen(false);
@@ -358,8 +399,13 @@ export function Sidebar({
                     }}
                     className="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] text-main transition-colors hover:bg-surface-muted"
                   >
-                    <Icon className="h-4 w-4 text-muted" aria-hidden />
-                    {item.label}
+                    <Icon className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block truncate">{item.label}</span>
+                      <span className="block truncate text-[11.5px] text-muted">
+                        {item.description}
+                      </span>
+                    </span>
                   </Link>
                 );
               })}

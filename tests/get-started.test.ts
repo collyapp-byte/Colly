@@ -337,10 +337,11 @@ test("leaderboard counts only genuine referred signups and excludes demo agents"
   const route = source("app/api/agents/leaderboard/route.ts");
   assert.match(route, /where: leaderboardAgentWhere\(\)/);
   assert.match(route, /where: genuineReferredBusinessWhere\(monthStart\)/);
-  assert.match(
+  assert.doesNotMatch(
     route,
     /\.filter\(\(entry\) => entry\.referrals > 0 \|\| entry\.totalCommission > 0\)/,
   );
+  assert.match(route, /\.slice\(0, 5\)/);
 
   for (const path of [
     "app/api/agents/me/route.ts",

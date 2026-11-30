@@ -21,6 +21,7 @@ type DashboardShellProps = {
   telegramConnected?: boolean;
   ownerAlertsLinked?: boolean;
   hasNoChannels?: boolean;
+  hasAgent?: boolean;
   /**
    * False for an invited staff account: owner-only settings links (and the
    * "complete setup" banner that points at one) are hidden instead of shown as
@@ -40,6 +41,7 @@ export function DashboardShell({
   telegramConnected = true,
   ownerAlertsLinked = true,
   hasNoChannels = false,
+  hasAgent = false,
   isOwner = true,
   children,
 }: DashboardShellProps): React.JSX.Element {
@@ -156,6 +158,7 @@ export function DashboardShell({
               hasNoProducts={hasNoProducts}
               hasNoFaqs={hasNoFaqs}
               hasNoChannels={hasNoChannels}
+              hasAgent={hasAgent}
               isOwner={isOwner}
             />
           </div>
@@ -179,6 +182,7 @@ export function DashboardShell({
             hasNoProducts={hasNoProducts}
             hasNoFaqs={hasNoFaqs}
             hasNoChannels={hasNoChannels}
+            hasAgent={hasAgent}
             isOwner={isOwner}
           />
         </aside>

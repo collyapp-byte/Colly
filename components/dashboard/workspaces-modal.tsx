@@ -14,6 +14,8 @@ type WorkspacesModalProps = {
   role: Role;
   businessName?: string;
   agentNumber?: string;
+  hasAgent?: boolean;
+  agentHref?: string;
 };
 
 function initials(value: string): string {
@@ -25,12 +27,6 @@ function initials(value: string): string {
     .join("");
 }
 
-/**
- * The centred "Workspaces" switcher. A Colly account can hold both roles; the
- * active one is marked with a solid black check, and the missing role is an
- * enrolment action that opens the existing signup flow without dropping the
- * current workspace.
- */
 export function WorkspacesModal({
   open,
   onClose,
@@ -39,6 +35,8 @@ export function WorkspacesModal({
   role,
   businessName,
   agentNumber,
+  hasAgent = false,
+  agentHref = "/agents/dashboard",
 }: WorkspacesModalProps) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -159,6 +157,14 @@ export function WorkspacesModal({
                 <Check className="h-3.5 w-3.5" aria-hidden />
                 <span className="sr-only">Active workspace</span>
               </span>
+            ) : hasAgent ? (
+              <Link
+                href={agentHref}
+                onClick={onClose}
+                className="rounded-full border border-card-border px-2.5 py-1 text-[11px] font-semibold text-main transition-all duration-250 hover:bg-surface-muted active:scale-[0.97]"
+              >
+                Switch
+              </Link>
             ) : (
               <Link
                 href="/get-started/role?role=agent"
@@ -172,8 +178,9 @@ export function WorkspacesModal({
         </div>
 
         <p className="mt-4 text-center text-[11.5px] text-hint">
-          One account can hold both roles. Enrolling keeps your current
-          workspace.
+          {role === "BUSINESS" && hasAgent
+            ? "Switching keeps your business workspace open."
+            : "One account can hold both roles. Enrolling keeps your current workspace."}
         </p>
       </div>
     </div>

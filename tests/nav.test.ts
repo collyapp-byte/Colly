@@ -4,7 +4,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { isActiveNavPath } from "../lib/nav";
+import {
+  AGENT_SEARCH_PAGES,
+  BUSINESS_SEARCH_PAGES,
+  filterSearchPages,
+  isActiveNavPath,
+} from "../lib/nav";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -52,6 +57,10 @@ test("the rail and tab bar use the calm Overview / Inbox / Contacts nav", () => 
   assert.match(sidebar, /\{ label: "Overview", href: "\/dashboard"/);
   assert.match(sidebar, /\{ label: "Inbox", href: "\/conversations"/);
   assert.match(sidebar, /\{ label: "Contacts", href: "\/customers"/);
+  assert.match(
+    sidebar,
+    /\{ label: "Find an agent", href: "\/find-an-agent"/,
+  );
   assert.match(sidebar, /Workspace/);
   assert.doesNotMatch(sidebar, /label: "Sell"/);
 
@@ -182,4 +191,139 @@ test("the agent drawer is a keyboard-accessible modal", () => {
     shell,
     /drawerRef\.current\.querySelectorAll<HTMLElement>\(\s*"a\[href\], button:not\(\[disabled\]\)",?\s*\)/,
   );
+});
+
+test("search indexes the full page list and tolerates WhatsApp misspellings", () => {
+  const businessHrefs = new Set(BUSINESS_SEARCH_PAGES.map((page) => page.href));
+  for (const href of [
+    "/dashboard",
+    "/conversations",
+    "/customers",
+    "/channels",
+    "/sales",
+    "/products",
+    "/bookings",
+    "/settings",
+    "/settings/team",
+    "/settings/billing",
+    "/find-an-agent",
+    "/settings/qr-code",
+    "/settings/web-chat",
+    "/ai",
+    "/academy",
+    "/notifications",
+  ]) {
+    assert.equal(businessHrefs.has(href), true, `${href} must be searchable`);
+  }
+
+  for (const query of ["whatsapp", "whatapp", "wa", "messaging"]) {
+    const labels = filterSearchPages(BUSINESS_SEARCH_PAGES, query).map(
+      (page) => page.label,
+    );
+    assert.ok(
+      labels.includes("Channels"),
+      `"${query}" must find Channels`,
+    );
+    assert.ok(
+      labels.includes("Inbox"),
+      `"${query}" must find Inbox`,
+    );
+  }
+
+  assert.equal(
+    filterSearchPages(BUSINESS_SEARCH_PAGES, "booking")[0].label,
+    "Bookings",
+  );
+  assert.ok(
+    filterSearchPages(BUSINESS_SEARCH_PAGES, "agent")
+      .map((page) => page.label)
+      .includes("Find an agent"),
+  );
+
+  const agentLabels = AGENT_SEARCH_PAGES.map((page) => page.label);
+  for (const label of ["Training", "Certificate", "Referrals", "Wallet"]) {
+    assert.ok(agentLabels.includes(label), `${label} must be searchable`);
+  }
+});
+
+test("both sidebars use the shared search index instead of label-only filtering", () => {
+  const ownerSidebar = source("components/dashboard/sidebar.tsx");
+  const agentSidebar = source("components/agents/agent-sidebar.tsx");
+
+  assert.match(
+    ownerSidebar,
+    /filterSearchPages\(BUSINESS_SEARCH_PAGES, search\)/,
+  );
+  assert.match(
+    agentSidebar,
+    /filterSearchPages\(AGENT_SEARCH_PAGES, search\)/,
+  );
+
+  for (const [name, text] of [
+    ["owner sidebar", ownerSidebar],
+    ["agent sidebar", agentSidebar],
+  ] as const) {
+    assert.doesNotMatch(
+      text,
+      /item\.label\.toLowerCase\(\)\.includes/,
+      `${name} still filters labels only`,
+    );
+    assert.match(text, /item\.description/, `${name} must show the page hint`);
+  }
+});
+
+test("an owner with an Agent workspace gets a Switch action", () => {
+  const modal = source("components/dashboard/workspaces-modal.tsx");
+  const layout = source("app/(dashboard)/layout.tsx");
+  const shell = source("components/dashboard/dashboard-shell.tsx");
+  const sidebar = source("components/dashboard/sidebar.tsx");
+  const auth = source("lib/agent-auth.ts");
+
+  assert.match(modal, /hasAgent\?: boolean/);
+  assert.match(modal, /agentHref\?: string/);
+  assert.match(modal, /href=\{agentHref\}/);
+  assert.match(modal, />\s*Switch\s*</);
+  assert.match(modal, /get-started\/role\?role=agent/);
+
+  assert.match(auth, /supabaseUserId \},/);
+  assert.match(auth, /mode: "insensitive" as const/);
+  assert.match(
+    layout,
+    /hasAgentProfile\(user\.supabaseUserId, user\.email\)/,
+  );
+  assert.match(shell, /hasAgent=\{hasAgent\}/);
+  assert.match(sidebar, /hasAgent=\{agentProfileAvailable\}/);
+});
+
+test("the trial banner is business-only", () => {
+  const agent = source("components/agents/agent-shell.tsx");
+  const business = source("components/dashboard/dashboard-shell.tsx");
+
+  assert.doesNotMatch(agent, /Try Startup for three days/);
+  assert.doesNotMatch(agent, /Start Free Trial/);
+  assert.match(business, /Try Startup for three days/);
+  assert.match(business, /Start Free Trial/);
+});
+
+test("workspace settings no longer offer local-only appearance controls", () => {
+  const drawer = source("components/dashboard/workspace-drawer.tsx");
+
+  for (const label of [
+    "Brand ink",
+    "Accent surface",
+    "Corner radius",
+    "Widget height",
+    "Changes preview locally",
+    "ColorField",
+    "SliderField",
+  ]) {
+    assert.equal(
+      drawer.includes(label),
+      false,
+      `workspace drawer still contains ${label}`,
+    );
+  }
+
+  assert.match(drawer, /type Tab = "Features" \| "Configurations"/);
+  assert.match(drawer, /useState<Tab>\("Features"\)/);
 });

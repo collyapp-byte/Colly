@@ -1,6 +1,7 @@
 ﻿export const instant = false;
 import { connection } from "next/server";
 import { requireAuth } from "@/lib/auth";
+import { hasAgentProfile } from "@/lib/agent-auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { Footer } from "@/components/ui/footer";
@@ -32,16 +33,19 @@ export default async function DashboardLayout({ children }: LayoutProps) {
 
   // Everything the shell needs from the tenant row, with the two catalogue
   // counts in the same round trip.
-  const business = await prisma.business.findUnique({
-    where: { id: user.businessId },
-    select: {
-      telegramBotToken: true,
-      discordBotToken: true,
-      ownerTelegramChatId: true,
-      lastNotificationsReadAt: true,
-      _count: { select: { products: true, faqs: true } },
-    },
-  });
+  const [business, hasAgent] = await Promise.all([
+    prisma.business.findUnique({
+      where: { id: user.businessId },
+      select: {
+        telegramBotToken: true,
+        discordBotToken: true,
+        ownerTelegramChatId: true,
+        lastNotificationsReadAt: true,
+        _count: { select: { products: true, faqs: true } },
+      },
+    }),
+    hasAgentProfile(user.supabaseUserId, user.email),
+  ]);
 
   // The bell counts escalations raised since the owner last opened
   // Notifications. `CLOSED` is a legacy seed value; excluding it matches the
@@ -79,6 +83,7 @@ export default async function DashboardLayout({ children }: LayoutProps) {
       hasNoProducts={(business?._count.products ?? 0) === 0}
       hasNoFaqs={(business?._count.faqs ?? 0) === 0}
       hasNoChannels={!telegramConnected && !discordConnected}
+      hasAgent={hasAgent}
       telegramConnected={telegramConnected}
       ownerAlertsLinked={ownerAlertsLinked}
       pendingEscalations={unreadEscalations}

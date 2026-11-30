@@ -27,6 +27,32 @@ async function getSupabaseUser(): Promise<SupabaseUser | null> {
   return user ? { id: user.id, email: user.email ?? null } : null;
 }
 
+export function agentProfileWhere(
+  supabaseUserId: string,
+  email?: string | null,
+) {
+  return {
+    OR: [
+      { supabaseUserId },
+      ...(email
+        ? [{ email: { equals: email, mode: "insensitive" as const } }]
+        : []),
+    ],
+  };
+}
+
+export async function hasAgentProfile(
+  supabaseUserId: string,
+  email?: string | null,
+): Promise<boolean> {
+  if (!supabaseUserId && !email) return false;
+  const agent = await prisma.agent.findFirst({
+    where: agentProfileWhere(supabaseUserId, email),
+    select: { id: true },
+  });
+  return Boolean(agent);
+}
+
 /**
  * Maps a Supabase user to an `Agent` row.
  *

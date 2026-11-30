@@ -14,7 +14,6 @@ import {
   Lightbulb,
   Palette,
   Settings2,
-  Sparkles,
   Users,
   X,
   type LucideIcon,
@@ -32,7 +31,7 @@ const WORKSPACE_LINKS = [
   { label: "Request features", href: "/settings", icon: Lightbulb },
 ];
 
-type Tab = "Appearance" | "Features" | "Configurations";
+type Tab = "Features" | "Configurations";
 
 type WorkspaceLink = { label: string; href: string; icon: LucideIcon };
 
@@ -48,11 +47,7 @@ export function WorkspaceDrawer({
   subtitle?: string;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<Tab>("Appearance");
-  const [brand, setBrand] = useState("#141413");
-  const [accent, setAccent] = useState("#DED4FC");
-  const [radius, setRadius] = useState(16);
-  const [density, setDensity] = useState(40);
+  const [tab, setTab] = useState<Tab>("Features");
 
   useEffect(() => {
     if (!open) return;
@@ -158,7 +153,7 @@ export function WorkspaceDrawer({
           </div>
 
           <div className="mb-6 flex flex-wrap gap-1.5">
-            {(["Appearance", "Features", "Configurations"] as Tab[]).map((item) => (
+            {(["Features", "Configurations"] as Tab[]).map((item) => (
               <button
                 key={item}
                 type="button"
@@ -174,43 +169,6 @@ export function WorkspaceDrawer({
               </button>
             ))}
           </div>
-
-          {tab === "Appearance" && (
-            <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <ColorField
-                  label="Brand ink"
-                  value={brand}
-                  onChange={setBrand}
-                  onReset={() => setBrand("#141413")}
-                />
-                <ColorField
-                  label="Accent surface"
-                  value={accent}
-                  onChange={setAccent}
-                  onReset={() => setAccent("#DED4FC")}
-                />
-              </div>
-              <SliderField
-                label="Corner radius"
-                value={radius}
-                min={0}
-                max={28}
-                suffix="px"
-                onChange={setRadius}
-                onReset={() => setRadius(16)}
-              />
-              <SliderField
-                label="Widget height"
-                value={density}
-                min={20}
-                max={80}
-                suffix="%"
-                onChange={setDensity}
-                onReset={() => setDensity(40)}
-              />
-            </div>
-          )}
 
           {tab === "Features" && (
             <div className="space-y-3">
@@ -243,11 +201,7 @@ export function WorkspaceDrawer({
             </div>
           )}
 
-          <div className="mt-auto flex items-center justify-between gap-3 border-t border-card-border pt-5">
-            <span className="flex items-center gap-1.5 text-[11.5px] text-hint">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              Changes preview locally
-            </span>
+          <div className="mt-auto flex justify-end border-t border-card-border pt-5">
             <button
               type="button"
               onClick={onClose}
@@ -257,103 +211,6 @@ export function WorkspaceDrawer({
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function ColorField({
-  label,
-  value,
-  onChange,
-  onReset,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  onReset: () => void;
-}) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[12px] font-medium text-muted">{label}</span>
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-[11px] font-medium text-muted underline underline-offset-2 hover:text-main"
-        >
-          Reset color
-        </button>
-      </div>
-      <div className="flex items-center gap-2 border-b border-card-border pb-1.5">
-        <label className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-card-border">
-          <span
-            className="absolute inset-0"
-            style={{ backgroundColor: value }}
-            aria-hidden
-          />
-          <input
-            type="color"
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            className="absolute inset-0 cursor-pointer opacity-0"
-            aria-label={`${label} colour picker`}
-          />
-        </label>
-        <input
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="w-full bg-transparent text-[13px] font-medium uppercase text-main outline-none"
-          aria-label={`${label} hex value`}
-        />
-      </div>
-    </div>
-  );
-}
-
-function SliderField({
-  label,
-  value,
-  min,
-  max,
-  suffix,
-  onChange,
-  onReset,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  suffix: string;
-  onChange: (value: number) => void;
-  onReset: () => void;
-}) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[12px] font-medium text-muted">{label}</span>
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-[11px] font-medium text-muted underline underline-offset-2 hover:text-main"
-        >
-          Reset
-        </button>
-      </div>
-      <div className="flex items-center gap-3">
-        <input
-          type="range"
-          min={min}
-          max={max}
-          value={value}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="h-1.5 w-full cursor-pointer accent-[var(--button-ink)]"
-          aria-label={label}
-        />
-        <span className="w-12 shrink-0 text-right text-[12px] text-muted">
-          {value}
-          {suffix}
-        </span>
       </div>
     </div>
   );

@@ -60,7 +60,6 @@ export async function GET() {
           0,
         ),
       }))
-      .filter((entry) => entry.referrals > 0 || entry.totalCommission > 0)
       .sort(
         (a, b) =>
           b.referrals - a.referrals ||

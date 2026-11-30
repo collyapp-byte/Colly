@@ -20,6 +20,7 @@ import {
  */
 export type AuthUser = {
   id: string;
+  supabaseUserId: string;
   email: string;
   name: string | null;
   role: TeamRole;
@@ -85,6 +86,7 @@ async function loadOwner(authUser: SupabaseUser): Promise<AuthUser | null> {
 
   return {
     id: row.id,
+    supabaseUserId: authUser.id,
     email: row.email,
     name: row.name,
     role: "OWNER",
@@ -121,6 +123,7 @@ async function loadTeamMember(
 
   return {
     id: row.id,
+    supabaseUserId: authUser.id,
     email: row.email,
     name: row.name,
     role: "STAFF",

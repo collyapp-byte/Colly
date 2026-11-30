@@ -1,6 +1,7 @@
 export const instant = false;
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { hasAgentProfile } from "@/lib/agent-auth";
 import {
   INDUSTRIES,
   isIndustry,
@@ -47,12 +48,13 @@ export async function GET() {
     // Onboarding checklist, surfaced as an orange dot in the sidebar and used
     // to highlight the relevant settings card. A channel counts as connected
     // when any channel credential is stored.
-    const [business, productsCount, faqsCount] = await Promise.all([
+    const [business, productsCount, faqsCount, hasAgent] = await Promise.all([
       prisma.business.findUnique({
         where: { id: user.businessId },
       }),
       prisma.product.count({ where: { businessId: user.businessId } }),
       prisma.faq.count({ where: { businessId: user.businessId } }),
+      hasAgentProfile(user.supabaseUserId, user.email),
     ]);
 
     if (!business) {
@@ -87,6 +89,7 @@ export async function GET() {
       ownerName,
       businessName: business.name,
       pendingTasks,
+      hasAgent,
       // OWNER or STAFF — the Settings page uses it to keep owner-only cards
       // (team management, billing) out of a staff member's view.
       role: user.role,

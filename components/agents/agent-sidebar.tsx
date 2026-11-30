@@ -24,7 +24,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { agentLogout } from "@/lib/agent-auth-actions";
-import { isActiveNavPath } from "@/lib/nav";
+import {
+  AGENT_SEARCH_PAGES,
+  filterSearchPages,
+  isActiveNavPath,
+} from "@/lib/nav";
 import { useTheme } from "@/components/theme/theme-circle-transition";
 import { WorkspacesModal } from "@/components/dashboard/workspaces-modal";
 import { WorkspaceDrawer } from "@/components/dashboard/workspace-drawer";
@@ -50,6 +54,16 @@ const AGENT_WORKSPACE_LINKS = [
   { label: "Payouts", href: "/agents/wallet", icon: Wallet },
   { label: "Your account", href: "/agents/dashboard", icon: User },
 ];
+
+const SEARCH_ICONS: Record<string, LucideIcon> = {
+  Award,
+  BookOpen,
+  LayoutGrid,
+  Search,
+  Share2,
+  User,
+  Wallet,
+};
 
 export type AgentSidebarInfo = {
   fullName: string;
@@ -107,10 +121,7 @@ export function AgentSidebar({
   const name = agent.fullName || "Colly Agent";
   const initial = name.trim().charAt(0).toUpperCase() || "A";
   const searchResults = useMemo(
-    () =>
-      NAV_ITEMS.filter((item) =>
-        item.label.toLowerCase().includes(search.trim().toLowerCase()),
-      ),
+    () => filterSearchPages(AGENT_SEARCH_PAGES, search),
     [search],
   );
 
@@ -290,10 +301,10 @@ export function AgentSidebar({
                 </p>
               )}
               {searchResults.map((item) => {
-                const Icon = item.icon;
+                const Icon = SEARCH_ICONS[item.icon] ?? Search;
                 return (
                   <Link
-                    key={item.href}
+                    key={`${item.href}:${item.label}`}
                     href={item.href}
                     onClick={() => {
                       setSearchOpen(false);
@@ -301,8 +312,13 @@ export function AgentSidebar({
                     }}
                     className="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] text-main transition-colors hover:bg-surface-muted"
                   >
-                    <Icon className="h-4 w-4 text-muted" aria-hidden />
-                    {item.label}
+                    <Icon className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block truncate">{item.label}</span>
+                      <span className="block truncate text-[11.5px] text-muted">
+                        {item.description}
+                      </span>
+                    </span>
                   </Link>
                 );
               })}

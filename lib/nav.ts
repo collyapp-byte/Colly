@@ -52,3 +52,284 @@ export function activeSectionId(
   }
   return null;
 }
+
+export type SearchPage = {
+  label: string;
+  href: string;
+  description: string;
+  icon: string;
+  keywords: readonly string[];
+};
+
+export const BUSINESS_SEARCH_PAGES: readonly SearchPage[] = [
+  {
+    label: "Overview",
+    href: "/dashboard",
+    description: "Workspace home and account overview",
+    icon: "LayoutGrid",
+    keywords: ["overview", "home", "dashboard", "main", "start"],
+  },
+  {
+    label: "Inbox",
+    href: "/conversations",
+    description: "Customer conversations, messages and replies",
+    icon: "MessageSquare",
+    keywords: [
+      "inbox",
+      "conversation",
+      "conversations",
+      "message",
+      "messages",
+      "chat",
+      "chats",
+      "reply",
+      "replies",
+      "messaging",
+      "whatsapp",
+      "whats",
+      "whatapp",
+      "wa",
+      "telegram",
+      "discord",
+      "web chat",
+    ],
+  },
+  {
+    label: "Contacts",
+    href: "/customers",
+    description: "Customer directory and CRM pipeline",
+    icon: "Users",
+    keywords: ["contacts", "customers", "customer", "crm", "people", "leads"],
+  },
+  {
+    label: "Channels",
+    href: "/channels",
+    description: "Connect WhatsApp, Telegram, Discord and Web Chat",
+    icon: "Cable",
+    keywords: [
+      "channels",
+      "channel",
+      "connect",
+      "whatsapp",
+      "whats",
+      "whatapp",
+      "wa",
+      "telegram",
+      "discord",
+      "web chat",
+      "messaging",
+    ],
+  },
+  {
+    label: "Sales & invoices",
+    href: "/sales",
+    description: "Sales, invoices and payment approvals",
+    icon: "ShoppingCart",
+    keywords: ["sales", "invoice", "invoices", "payments", "receipts", "revenue"],
+  },
+  {
+    label: "Products",
+    href: "/products",
+    description: "Product catalogue, prices and stock",
+    icon: "Package",
+    keywords: ["products", "product", "catalogue", "catalog", "inventory", "stock"],
+  },
+  {
+    label: "Bookings",
+    href: "/bookings",
+    description: "Appointments, hotel stays and the team schedule",
+    icon: "Calendar",
+    keywords: ["bookings", "booking", "appointments", "schedule", "hotel", "reservations"],
+  },
+  {
+    label: "Settings",
+    href: "/settings",
+    description: "Business profile, tone and industry",
+    icon: "Settings",
+    keywords: ["settings", "profile", "business", "preferences", "tone"],
+  },
+  {
+    label: "Team members",
+    href: "/settings/team",
+    description: "Owners, staff invitations and access",
+    icon: "Users",
+    keywords: ["team", "members", "staff", "invite", "invitations", "access"],
+  },
+  {
+    label: "Billing & credits",
+    href: "/settings/billing",
+    description: "Plans, credit balance and payment history",
+    icon: "CreditCard",
+    keywords: ["billing", "credits", "credit", "plans", "plan", "payments", "wallet"],
+  },
+  {
+    label: "Find an agent",
+    href: "/find-an-agent",
+    description: "Browse certified Colly agents",
+    icon: "Users",
+    keywords: ["find", "agent", "agents", "partner", "partner directory", "help"],
+  },
+  {
+    label: "QR code",
+    href: "/settings/qr-code",
+    description: "Print or download the business chat QR card",
+    icon: "QrCode",
+    keywords: ["qr", "code", "qr code", "print", "card", "scan"],
+  },
+  {
+    label: "Web chat",
+    href: "/settings/web-chat",
+    description: "Website chat widget setup and embed code",
+    icon: "MessageSquare",
+    keywords: ["web chat", "website", "widget", "embed", "chat"],
+  },
+  {
+    label: "AI agents",
+    href: "/ai",
+    description: "AI assistant settings and behaviour",
+    icon: "Bot",
+    keywords: ["ai", "assistant", "agents", "automation", "prompt"],
+  },
+  {
+    label: "Academy",
+    href: "/academy",
+    description: "Free training lessons and certification",
+    icon: "BookOpen",
+    keywords: ["academy", "training", "lessons", "course", "certification"],
+  },
+  {
+    label: "Notifications",
+    href: "/notifications",
+    description: "Escalations and owner alerts",
+    icon: "Bell",
+    keywords: ["notifications", "alerts", "escalations", "bell"],
+  },
+];
+
+export const AGENT_SEARCH_PAGES: readonly SearchPage[] = [
+  {
+    label: "Dashboard",
+    href: "/agents/dashboard",
+    description: "Agent home and account overview",
+    icon: "LayoutGrid",
+    keywords: ["dashboard", "home", "overview", "start"],
+  },
+  {
+    label: "Training",
+    href: "/agents/training",
+    description: "Course lessons and training progress",
+    icon: "BookOpen",
+    keywords: ["training", "lessons", "course", "courses", "academy", "learn"],
+  },
+  {
+    label: "Certificate",
+    href: "/agents/certificate",
+    description: "Final exam and certificate",
+    icon: "Award",
+    keywords: ["certificate", "certification", "exam", "final exam", "qualification"],
+  },
+  {
+    label: "Referrals",
+    href: "/agents/referrals",
+    description: "Referred businesses and commissions",
+    icon: "Share2",
+    keywords: ["referrals", "referral", "businesses", "commission", "invite"],
+  },
+  {
+    label: "Wallet",
+    href: "/agents/wallet",
+    description: "Commission balance and payouts",
+    icon: "Wallet",
+    keywords: ["wallet", "payouts", "payout", "balance", "bank", "earnings"],
+  },
+  {
+    label: "Training plan",
+    href: "/agents/training",
+    description: "Your required agent training plan",
+    icon: "BookOpen",
+    keywords: ["plan", "training", "courses", "roadmap"],
+  },
+  {
+    label: "Certification",
+    href: "/agents/certificate",
+    description: "Certification status and badge",
+    icon: "Award",
+    keywords: ["certification", "certificate", "badge", "exam"],
+  },
+  {
+    label: "Payouts",
+    href: "/agents/wallet",
+    description: "Withdraw commissions and manage bank details",
+    icon: "Wallet",
+    keywords: ["payouts", "payout", "withdraw", "bank", "wallet"],
+  },
+  {
+    label: "Your account",
+    href: "/agents/dashboard",
+    description: "Agent profile and account details",
+    icon: "User",
+    keywords: ["account", "profile", "agent", "details"],
+  },
+];
+
+function normalizeSearchText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function searchTokens(page: SearchPage): string[] {
+  return [page.label, page.description, page.href, ...page.keywords]
+    .flatMap((part) => normalizeSearchText(part).split(" "))
+    .filter(Boolean);
+}
+
+function isWithinOneEdit(query: string, token: string): boolean {
+  if (query === token) return true;
+  if (Math.abs(query.length - token.length) > 1) return false;
+
+  let queryIndex = 0;
+  let tokenIndex = 0;
+  let edits = 0;
+
+  while (queryIndex < query.length && tokenIndex < token.length) {
+    if (query[queryIndex] === token[tokenIndex]) {
+      queryIndex += 1;
+      tokenIndex += 1;
+      continue;
+    }
+
+    edits += 1;
+    if (edits > 1) return false;
+
+    if (query.length > token.length) {
+      queryIndex += 1;
+    } else if (query.length < token.length) {
+      tokenIndex += 1;
+    } else {
+      queryIndex += 1;
+      tokenIndex += 1;
+    }
+  }
+
+  if (queryIndex < query.length || tokenIndex < token.length) edits += 1;
+  return edits <= 1;
+}
+
+export function filterSearchPages(
+  pages: readonly SearchPage[],
+  query: string,
+): SearchPage[] {
+  const terms = normalizeSearchText(query).split(" ").filter(Boolean);
+  if (terms.length === 0) return [...pages];
+
+  return pages.filter((page) => {
+    const tokens = searchTokens(page);
+    return terms.every((term) =>
+      tokens.some(
+        (token) => token.includes(term) || (term.length > 2 && isWithinOneEdit(term, token)),
+      ),
+    );
+  });
+}
