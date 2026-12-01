@@ -17,8 +17,10 @@ import {
   getStartedRoleHref,
   getStartedVerifyErrorHref,
   getStartedVerifyHref,
+  existingProfilePath,
   parseGetStartedRole,
   readGetStartedQuery,
+  resolveGetStartedRedirect,
   safeAuthRedirectPath,
   type GetStartedQuery,
 } from "../lib/get-started";
@@ -107,6 +109,83 @@ test("get-started hrefs preserve conversion params without leaking unknown value
   );
 });
 
+test("existing profiles bypass onboarding for the requested role", () => {
+  assert.equal(
+    existingProfilePath("agent", { hasAgent: true, hasBusiness: false }),
+    "/agents/dashboard",
+  );
+  assert.equal(
+    existingProfilePath("business", { hasAgent: false, hasBusiness: true }),
+    "/dashboard",
+  );
+  assert.equal(
+    existingProfilePath("business", { hasAgent: true, hasBusiness: false }),
+    null,
+  );
+  assert.equal(
+    existingProfilePath("agent", { hasAgent: false, hasBusiness: true }),
+    null,
+  );
+  assert.equal(
+    existingProfilePath(null, { hasAgent: false, hasBusiness: true }),
+    "/dashboard",
+  );
+  assert.equal(
+    existingProfilePath(null, { hasAgent: true, hasBusiness: false }),
+    "/agents/dashboard",
+  );
+  assert.equal(
+    existingProfilePath(null, { hasAgent: true, hasBusiness: true }),
+    "/dashboard",
+  );
+  assert.equal(
+    existingProfilePath(null, { hasAgent: false, hasBusiness: false }),
+    null,
+  );
+
+  const onboarding = "/get-started/role?role=agent&ref=AG-7";
+  assert.equal(
+    resolveGetStartedRedirect({
+      role: "agent",
+      profiles: { hasAgent: true, hasBusiness: false },
+      onboardingPath: onboarding,
+    }),
+    "/agents/dashboard",
+  );
+  assert.equal(
+    resolveGetStartedRedirect({
+      role: "business",
+      profiles: { hasAgent: false, hasBusiness: true },
+      onboardingPath: onboarding,
+    }),
+    "/dashboard",
+  );
+  assert.equal(
+    resolveGetStartedRedirect({
+      role: "agent",
+      profiles: { hasAgent: false, hasBusiness: true },
+      onboardingPath: onboarding,
+    }),
+    onboarding,
+  );
+  assert.equal(
+    resolveGetStartedRedirect({
+      role: null,
+      profiles: { hasAgent: true, hasBusiness: false },
+      onboardingPath: onboarding,
+    }),
+    "/agents/dashboard",
+  );
+  assert.equal(
+    resolveGetStartedRedirect({
+      role: null,
+      profiles: { hasAgent: false, hasBusiness: false },
+      onboardingPath: "https://evil.example",
+    }),
+    "/get-started/role",
+  );
+});
+
 test("auth callback URLs and redirect targets stay on this app", () => {
   assert.equal(
     safeAuthRedirectPath("/get-started/role?role=agent&ref=AG-7"),
@@ -160,7 +239,7 @@ test("legacy auth pages redirect into get-started and keep the query", () => {
   );
 });
 
-test("passwordless onboarding supports six-digit codes and sign-in links", () => {
+test("passwordless onboarding uses six-digit codes and skips setup for existing profiles", () => {
   const entry = source("app/(auth)/get-started/page.tsx");
   assert.match(entry, /signInWithOtp\(\{/);
   assert.match(entry, /shouldCreateUser: true/);
@@ -176,10 +255,8 @@ test("passwordless onboarding supports six-digit codes and sign-in links", () =>
   assert.match(verify, /params\.get\("error"\)/);
   assert.match(verify, /Check your email/);
   assert.match(verify, /email \|\| "your email"/);
-  assert.match(
-    verify,
-    /Enter the 6-digit code we sent you, or click the sign-in link in your email\./,
-  );
+  assert.match(verify, /Enter the 6-digit code we sent to your email\./);
+  assert.doesNotMatch(verify, /click the sign-in link in your email/i);
 
   assert.match(verify, /Array\(6\)\.fill\(""\)/);
   assert.match(verify, /onPaste=\{handlePaste\}/);
@@ -214,13 +291,22 @@ test("passwordless onboarding supports six-digit codes and sign-in links", () =>
     verify,
     /safeAuthRedirectPath\(params\.get\("next"\), getStartedRoleHref\(query\)\)/,
   );
-  assert.match(verify, /router\.push\(nextPath\)/);
+  assert.match(verify, /router\.push\(destination\)/);
   assert.match(verify, /router\.refresh\(\)/);
+  assert.match(verify, /resolvePostOtpPath\(query\.role, nextPath\)/);
 
+  const postAuth = source("lib/post-auth.ts");
+  assert.match(postAuth, /hasAgentProfile\(identity\.id, identity\.email\)/);
+  assert.match(postAuth, /hasBusinessProfile\(identity\.id, identity\.email\)/);
+  assert.match(postAuth, /resolveGetStartedRedirect\(\{/);
   assert.match(
-    verify,
-    /Prefer a link\? Click the Sign in button in the email we sent you—this tab or the email tab will log you straight in\./,
+    source("lib/onboarding-actions.ts"),
+    /export async function resolvePostOtpPath\(/,
   );
+
+  assert.doesNotMatch(verify, /Prefer a link\?/i);
+  assert.doesNotMatch(verify, /Sign in button in the email/i);
+  assert.doesNotMatch(verify, /sign-in link/i);
   assert.match(verify, /Resend email in \$\{cooldown\}s/);
   assert.match(verify, /: "Resend email"/);
   assert.match(verify, /cooldown > 0/);
@@ -241,7 +327,25 @@ test("passwordless onboarding supports six-digit codes and sign-in links", () =>
   assert.match(callback, /safeAuthRedirectPath\(searchParams\.get\("next"\)\)/);
   assert.match(callback, /exchangeCodeForSession\(code\)/);
   assert.match(callback, /verifyOtp\(\{ token_hash: tokenHash, type \}\)/);
+  assert.match(
+    callback,
+    /readGetStartedQuery\(new URL\(next, appUrl\)\.searchParams\)\.role/,
+  );
+  assert.match(callback, /postAuthPathForIdentity\(/);
+  assert.match(callback, /redirectTo\(destination\)/);
   assert.match(callback, /getStartedVerifyErrorHref\(email, failureQuery\)/);
+
+  for (const path of [
+    "app/(auth)/get-started/role/page.tsx",
+    "app/(auth)/get-started/agent/page.tsx",
+    "app/(auth)/get-started/business/page.tsx",
+  ]) {
+    assert.match(
+      source(path),
+      /resolvePostOtpPath\(/,
+      `${path} must bypass onboarding for an existing profile`,
+    );
+  }
 
   const onboarding = source("lib/onboarding-actions.ts");
   assert.match(onboarding, /sessionEmail\(\)/);

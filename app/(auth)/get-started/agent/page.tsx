@@ -1,19 +1,43 @@
 "use client";
 
-import { Suspense, useActionState } from "react";
+import { Suspense, useActionState, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { getStartedRoleHref, readGetStartedQuery } from "@/lib/get-started";
-import { completeAgentOnboarding } from "@/lib/onboarding-actions";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  getStartedFormHref,
+  getStartedRoleHref,
+  readGetStartedQuery,
+} from "@/lib/get-started";
+import {
+  completeAgentOnboarding,
+  resolvePostOtpPath,
+} from "@/lib/onboarding-actions";
 import { INITIAL_AUTH_STATE } from "@/lib/auth-form";
 import { NIGERIAN_STATES } from "@/lib/nigerian-states";
 
 function AgentOnboardingInner() {
+  const router = useRouter();
   const query = readGetStartedQuery(useSearchParams());
   const [state, formAction, pending] = useActionState(
     completeAgentOnboarding,
     INITIAL_AUTH_STATE,
   );
+  const agentFormHref = getStartedFormHref("agent", query);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const destination = await resolvePostOtpPath("agent", agentFormHref);
+        if (active && destination !== agentFormHref) router.replace(destination);
+      } catch (err) {
+        console.error("[get-started] agent guard:", err);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [agentFormHref, router]);
 
   return (
     <div className="rounded-[24px] border border-card-border bg-card-surface p-7 shadow-card sm:p-9">

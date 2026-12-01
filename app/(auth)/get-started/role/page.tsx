@@ -1,18 +1,36 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Briefcase, GraduationCap } from "lucide-react";
 import {
   getStartedFormHref,
+  getStartedRoleHref,
   readGetStartedQuery,
   type GetStartedRole,
 } from "@/lib/get-started";
+import { resolvePostOtpPath } from "@/lib/onboarding-actions";
 
 function RoleSelectionInner() {
   const router = useRouter();
   const query = readGetStartedQuery(useSearchParams());
   const [role, setRole] = useState<GetStartedRole>(() => query.role ?? "business");
+  const roleHref = getStartedRoleHref(query);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const destination = await resolvePostOtpPath(query.role, roleHref);
+        if (active && destination !== roleHref) router.replace(destination);
+      } catch (err) {
+        console.error("[get-started] role guard:", err);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [query.role, roleHref, router]);
 
   return (
     <div className="rounded-[24px] border border-card-border bg-card-surface p-7 shadow-card sm:p-9">

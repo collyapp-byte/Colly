@@ -6,6 +6,7 @@ import {
   readGetStartedQuery,
   safeAuthRedirectPath,
 } from "@/lib/get-started";
+import { postAuthPathForIdentity } from "@/lib/post-auth";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 const EMAIL_OTP_TYPES = new Set([
@@ -58,7 +59,17 @@ export async function GET(request: Request) {
         : null;
 
     if (!authError) {
-      return redirectTo(next);
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const destination = await postAuthPathForIdentity(
+        user
+          ? { id: user.id, email: user.email ?? (email || null) }
+          : null,
+        readGetStartedQuery(new URL(next, appUrl).searchParams).role,
+        next,
+      );
+      return redirectTo(destination);
     }
 
     console.error("[AUTH_EXCHANGE_ERROR]", authError.message);

@@ -6,6 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 import { isMissingConfigError } from "@/lib/supabase/env";
 import { DEFAULT_INDUSTRY, industryFromSlug } from "@/lib/business";
 import { FREE_PLAN_LIMITS, isPlanTierName } from "@/lib/plans";
+import {
+  getStartedRoleHref,
+  safeAuthRedirectPath,
+} from "@/lib/get-started";
+import { postAuthPathForIdentity } from "@/lib/post-auth";
 import type { AuthFormState } from "@/lib/auth-form";
 import { isValidEmail } from "@/lib/validators";
 
@@ -35,6 +40,29 @@ async function sessionEmail(): Promise<
     }
     console.error("[onboarding] session:", error);
     return { ok: false, error: "Could not verify your session. Try again." };
+  }
+}
+
+export async function resolvePostOtpPath(
+  role: unknown,
+  onboardingPath: string,
+): Promise<string> {
+  const fallback = safeAuthRedirectPath(onboardingPath, getStartedRoleHref());
+
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    return await postAuthPathForIdentity(
+      user ? { id: user.id, email: user.email ?? null } : null,
+      role,
+      fallback,
+    );
+  } catch (error) {
+    console.error("[onboarding] post-OTP redirect:", error);
+    return fallback;
   }
 }
 

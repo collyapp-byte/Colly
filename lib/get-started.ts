@@ -97,6 +97,44 @@ export function getStartedFormHref(
   return appendQuery(`/get-started/${role}`, query);
 }
 
+export const AGENT_DASHBOARD_PATH = "/agents/dashboard";
+export const BUSINESS_DASHBOARD_PATH = "/dashboard";
+
+export type ProfileAvailability = {
+  hasAgent: boolean;
+  hasBusiness: boolean;
+};
+
+export function existingProfilePath(
+  role: GetStartedRole | null,
+  profiles: ProfileAvailability,
+): string | null {
+  if (role === "agent") {
+    return profiles.hasAgent ? AGENT_DASHBOARD_PATH : null;
+  }
+  if (role === "business") {
+    return profiles.hasBusiness ? BUSINESS_DASHBOARD_PATH : null;
+  }
+  if (profiles.hasBusiness) return BUSINESS_DASHBOARD_PATH;
+  if (profiles.hasAgent) return AGENT_DASHBOARD_PATH;
+  return null;
+}
+
+export function resolveGetStartedRedirect({
+  role,
+  profiles,
+  onboardingPath,
+}: {
+  role: GetStartedRole | null;
+  profiles: ProfileAvailability;
+  onboardingPath: string;
+}): string {
+  return (
+    existingProfilePath(role, profiles) ??
+    safeAuthRedirectPath(onboardingPath, getStartedRoleHref())
+  );
+}
+
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 
 export function safeAuthRedirectPath(

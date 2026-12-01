@@ -11,6 +11,7 @@ import {
   readGetStartedQuery,
   safeAuthRedirectPath,
 } from "@/lib/get-started";
+import { resolvePostOtpPath } from "@/lib/onboarding-actions";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/client";
 
@@ -96,7 +97,14 @@ function VerifyInner() {
         );
         return;
       }
-      router.push(nextPath);
+
+      let destination = nextPath;
+      try {
+        destination = await resolvePostOtpPath(query.role, nextPath);
+      } catch (err) {
+        console.error("[get-started] redirect lookup:", err);
+      }
+      router.push(destination);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not verify the code.");
@@ -150,7 +158,7 @@ function VerifyInner() {
         <span className="font-medium text-main">{email || "your email"}</span>
       </p>
       <p className="mt-3 text-[13px] text-muted">
-        Enter the 6-digit code we sent you, or click the sign-in link in your email.
+        Enter the 6-digit code we sent to your email.
       </p>
 
       <div className="mt-7 flex items-center justify-between gap-2">
@@ -179,7 +187,7 @@ function VerifyInner() {
 
       {linkError && (
         <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:bg-red-950/40 dark:text-red-300">
-          That sign-in link is invalid or has expired. Request a new email below.
+          That code is invalid or has expired. Request a new email below.
         </p>
       )}
 
@@ -191,7 +199,7 @@ function VerifyInner() {
 
       {sent && (
         <p className="mt-4 rounded-xl bg-pill-active px-3 py-2 text-[12px] text-main">
-          A new code and sign-in link are on their way.
+          A new code is on its way.
         </p>
       )}
 
@@ -203,10 +211,6 @@ function VerifyInner() {
       >
         {pending ? "Verifying…" : "Verify Code"}
       </button>
-
-      <p className="mt-5 border-t border-card-border pt-4 text-center text-[12px] leading-relaxed text-muted">
-        Prefer a link? Click the Sign in button in the email we sent you—this tab or the email tab will log you straight in.
-      </p>
 
       <button
         type="button"

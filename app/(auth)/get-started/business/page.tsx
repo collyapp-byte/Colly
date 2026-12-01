@@ -1,18 +1,42 @@
 "use client";
 
-import { Suspense, useActionState } from "react";
+import { Suspense, useActionState, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { getStartedRoleHref, readGetStartedQuery } from "@/lib/get-started";
-import { completeBusinessOnboarding } from "@/lib/onboarding-actions";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  getStartedFormHref,
+  getStartedRoleHref,
+  readGetStartedQuery,
+} from "@/lib/get-started";
+import {
+  completeBusinessOnboarding,
+  resolvePostOtpPath,
+} from "@/lib/onboarding-actions";
 import { INITIAL_AUTH_STATE } from "@/lib/auth-form";
 
 function BusinessOnboardingInner() {
+  const router = useRouter();
   const query = readGetStartedQuery(useSearchParams());
   const [state, formAction, pending] = useActionState(
     completeBusinessOnboarding,
     INITIAL_AUTH_STATE,
   );
+  const businessFormHref = getStartedFormHref("business", query);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const destination = await resolvePostOtpPath("business", businessFormHref);
+        if (active && destination !== businessFormHref) router.replace(destination);
+      } catch (err) {
+        console.error("[get-started] business guard:", err);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [businessFormHref, router]);
 
   return (
     <div className="rounded-[24px] border border-card-border bg-card-surface p-7 shadow-card sm:p-9">
